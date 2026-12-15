@@ -426,7 +426,7 @@ body { background: radial-gradient(ellipse at 12% 0%, rgba(39,185,244,.10), tran
     <!-- 1. g14 산호 브롤스타즈 -->
     <div class="g-panel" id="panel-g14" hidden>
       <div class="g-wrap wide">
-        <p class="g-sub">3칸 자동 재장전 탄창 · 노란 궁극기 · 수풀 은신! 보석 10개를 모으거나 최후의 1인이 되세요.</p>
+        <p class="g-sub">3칸 자동 재장전 탄창 · 노란 궁극기 · 수풀 은신! 친구 방에서는 친구와 1대1 쇼다운을 즐길 수 있어요.</p>
         <div class="g-hud">
           <span id="g14-m1">💎 우리 <b id="g14-g0">0</b> : <b id="g14-g1">0</b> 적</span>
           <span>❤️ <b id="g14-hp">3600</b></span>
@@ -1013,11 +1013,12 @@ $("mdInvite").onclick=()=>copyText(`산호록스에서 같이 놀자! 내 친구
   const status=$("onlineStatus"), roomBox=$("onlineRoom"), chat=$("onlineChat"), inviteInput=$("onlineInviteCode");
   if(!window.io){ status.textContent="● 온라인 서버 파일 필요"; return; }
   const socket=window.io({ transports:["websocket","polling"] });
+  window.CORALOX_SOCKET=socket; window.CORALOX_ROOM_JOINED=false; window.CORALOX_IS_ROOM_HOST=false;
   let joined=false;
   function setStatus(msg,good){ status.textContent=(good?"● ":"● ")+msg; status.style.color=good?"var(--green)":"var(--coral)"; }
   function addChat(line){ const row=document.createElement("div"); row.style.margin="3px 0"; row.textContent=line; chat.appendChild(row); chat.scrollTop=chat.scrollHeight; }
   function renderPlayers(players){ const wrap=$("onlinePlayers"); wrap.innerHTML=""; (players||[]).forEach(p=>{ const row=document.createElement("div"); row.className="friend-row"; const avatar=document.createElement("span"); avatar.className="friend-avatar"; avatar.textContent=p.avatar||"🐬"; const label=document.createElement("b"); label.textContent=`${p.name} · ${p.code}`; row.append(avatar,label); wrap.appendChild(row); }); }
-  function showRoom(data){ joined=true; roomBox.hidden=false; $("onlineRoomCode").textContent=data.roomCode; renderPlayers(data.players); addChat("🌊 친구 방에 연결됐어요!"); }
+  function showRoom(data){ joined=true; window.CORALOX_ROOM_JOINED=true; window.CORALOX_IS_ROOM_HOST=data.hostId===socket.id; roomBox.hidden=false; $("onlineRoomCode").textContent=data.roomCode; renderPlayers(data.players); addChat("🌊 친구 방에 연결됐어요!"); }
   socket.on("connect",()=>{ setStatus("온라인 연결됨",true); socket.emit("profile:register",{name:ST.prof.name,avatar:ST.prof.av},res=>{ if(res&&res.ok){ MY_FRIEND_CODE=res.code; renderFriends(); setStatus("온라인 · 내 코드 "+MY_FRIEND_CODE,true); } else setStatus((res&&res.error)||"코드 발급 실패",false); }); });
   socket.on("disconnect",()=>{ setStatus("연결 끊김 · 재연결 중",false); });
   socket.on("connect_error",()=>setStatus("서버에 연결할 수 없어요",false));
@@ -1025,7 +1026,7 @@ $("mdInvite").onclick=()=>copyText(`산호록스에서 같이 놀자! 내 친구
   socket.on("friend:declined",()=>toast("친구가 초대를 거절했어요."));
   socket.on("room:joined",showRoom);
   socket.on("room:players",data=>renderPlayers(data.players));
-  socket.on("room:left",()=>{ joined=false; roomBox.hidden=true; chat.innerHTML=""; toast("친구 방에서 나왔어요."); });
+  socket.on("room:left",()=>{ joined=false; window.CORALOX_ROOM_JOINED=false; window.CORALOX_IS_ROOM_HOST=false; roomBox.hidden=true; chat.innerHTML=""; toast("친구 방에서 나왔어요."); });
   socket.on("room:chat",data=>addChat(`${data.avatar||"🐬"} ${data.name}: ${data.message}`));
   socket.on("room:launch",data=>{ addChat(`🎮 ${data.by}님이 함께 시작했어요.`); if(data.socketId!==socket.id && data.gameId && typeof window.launchGame==="function") window.launchGame(data.gameId); });
   $("onlineInviteBtn").onclick=()=>{ const code=inviteInput.value.trim(); if(!/^\d{4}$/.test(code)){ toast("온라인 친구 코드는 숫자 4자리예요."); return; } socket.emit("friend:invite",{code},res=>{ toast(res&&res.ok?(res.message||"초대를 보냈어요!"):(res&&res.error||"초대를 보내지 못했어요.")); }); };
@@ -1059,6 +1060,12 @@ syncUI(); renderHome(); renderFriends();
   const BUSH = [{x:50,y:140,w:56,h:78},{x:414,y:140,w:56,h:78},{x:225,y:45,w:70,h:38},{x:225,y:275,w:70,h:38}];
 
   let bi=0, mode=0, run=false, raf=0, last=0, fighters=[], shots=[], gems=[], gT=2.5, cd=15, cdTm=-1, gas=0, keys={}, joy={dx:0,dy:0,on:false}, aim={x:W/2,y:H/2};
+  let pvp=false, pvpHost=false, remoteInput={dx:0,dy:0}, netLast=0, remoteAttackAt=0, remoteUltAt=0, pvpFinished=false;
+  const net=()=>window.CORALOX_SOCKET;
+  function localFighter(){ return fighters[pvp&&!pvpHost?1:0]||fighters[0]; }
+  function emitInput(extra={}){ const s=net(); if(pvp&&!pvpHost&&s&&s.connected) s.emit("room:brawl:input",{dx:joy.dx,dy:joy.dy,...extra}); }
+  function sendState(done=false,win=false){ const s=net(); if(!pvp||!pvpHost||!s||!s.connected)return; const now=performance.now(); if(!done&&now-netLast<45)return; netLast=now; s.emit("room:brawl:state",{mode,bi,fighters:fighters.map(f=>({tm:f.tm,b:f.b.id,x:f.x,y:f.y,hp:f.hp,max:f.max,am:f.am,ult:f.ult,cd:f.cd,gems:f.gems,pl:f.pl,dead:f.dead,rt:f.rt,ang:f.ang})),shots:shots.map(q=>({tm:q.tm,x:q.x,y:q.y,vx:q.vx,vy:q.vy,d:q.d,l:q.l,c:q.c,r:q.r})),gems,gT,cd,cdTm,gas,done,win}); }
+  if(net()) { net().on("room:brawl:input",data=>{ if(!pvp||!pvpHost||!data)return; remoteInput={dx:Math.max(-1,Math.min(1,Number(data.dx)||0)),dy:Math.max(-1,Math.min(1,Number(data.dy)||0))}; if(data.attack) fire(fighters[1],false,Number(data.ang)||0); if(data.ult) fire(fighters[1],true,Number(data.ang)||0); }); net().on("room:brawl:state",data=>{ if(!pvp||pvpHost||!data)return; mode=data.mode; bi=data.bi; fighters=(data.fighters||[]).map(f=>({...f,b:BRS[f.b]||BRS[0]})); shots=data.shots||[]; gems=data.gems||[]; gT=data.gT; cd=data.cd; cdTm=data.cdTm; gas=data.gas; draw(); hud(); if(data.done&&!pvpFinished){ pvpFinished=true; run=false; cancelAnimationFrame(raf); ov(!data.win?"🏆 브롤 승리!":"😢 패배",!data.win?"친구와의 대결에서 승리했어요!":"다음 대결에서 다시 도전해요!",[["다시 플레이",start],["브롤러/모드 선택",showSel,"cta alt"]]); } }); }
 
   function ov(ti,tx,bs,showB){
     $("g14-ot").textContent=ti; $("g14-op").textContent=tx;
@@ -1073,8 +1080,10 @@ syncUI(); renderHome(); renderFriends();
   function inBush(x,y){ return BUSH.some(k=>x>k.x&&x<k.x+k.w&&y>k.y&&y<k.y+k.h); }
 
   function init(){
-    shots=[]; gems=[]; gT=2; cd=15; cdTm=-1; gas=0;
+    shots=[]; gems=[]; gT=2; cd=15; cdTm=-1; gas=0; pvpFinished=false;
+    pvp=!!(window.CORALOX_ROOM_JOINED && net() && net().connected && mode===1); pvpHost=!!window.CORALOX_IS_ROOM_HOST; remoteInput={dx:0,dy:0};
     const p=mkF(0,BRS[bi],70,H/2,true);
+    if(pvp){ const q=mkF(1,BRS[bi],W-70,H/2,true); q.netSlot=1; fighters=[p,q]; hud(); draw(); sendState(); return; }
     if(mode===0){
       fighters=[p, mkF(0,BRS[(bi+1)%5],80,80,false), mkF(0,BRS[(bi+2)%5],80,H-80,false),
         mkF(1,BRS[(bi+3)%5],W-70,H/2,false), mkF(1,BRS[(bi+4)%5],W-80,80,false), mkF(1,BRS[(bi+1)%5],W-80,H-80,false)];
@@ -1101,7 +1110,7 @@ syncUI(); renderHome(); renderFriends();
     }
   }
   function hud(){
-    const me=fighters[0]; if(!me) return;
+    const me=localFighter(); if(!me) return;
     $("g14-hp").textContent=Math.max(0,Math.ceil(me.hp));
     $("g14-up").textContent=Math.floor(me.ult);
     $("g14-ult").style.opacity=me.ult>=100?"1":".5";
@@ -1124,8 +1133,8 @@ syncUI(); renderHome(); renderFriends();
       f.am=Math.min(3,f.am+dt/f.b.rld); f.cd=Math.max(0,f.cd-dt);
       let vx=0, vy=0;
       if(f.pl){
-        vx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.dx;
-        vy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.dy;
+        if(pvp&&f.netSlot===1){ vx=remoteInput.dx; vy=remoteInput.dy; }
+        else { vx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.dx; vy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.dy; }
       } else {
         const tg=fighters.filter(o=>o.tm!==f.tm&&!o.dead&&(!inBush(o.x,o.y)||Math.hypot(o.x-f.x,o.y-f.y)<65)).sort((a,b)=>Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y))[0];
         if(mode===0&&gems.length&&Math.random()<.7){ const g=gems[0], d=Math.hypot(g.x-f.x,g.y-f.y)||1; vx=(g.x-f.x)/d; vy=(g.y-f.y)/d; }
@@ -1159,12 +1168,13 @@ syncUI(); renderHome(); renderFriends();
       if(cdTm>=0&&cd<=0) endGame(cdTm===0);
     } else {
       const alive=fighters.filter(f=>!f.dead);
-      if(fighters[0].dead) endGame(false); else if(alive.length<=1) endGame(true);
+      if(pvp){ if(fighters[0].dead) endGame(false); else if(fighters[1].dead) endGame(true); }
+      else { if(fighters[0].dead) endGame(false); else if(alive.length<=1) endGame(true); }
     }
-    hud();
+    hud(); if(pvp&&pvpHost) sendState();
   }
   function endGame(win){
-    run=false; cancelAnimationFrame(raf); draw(); window.logPlay("g14",win);
+    run=false; cancelAnimationFrame(raf); draw(); if(pvp&&pvpHost) sendState(true,win); window.logPlay("g14",win);
     ov(win?"🏆 브롤 승리!":"😢 패배",win?"멋진 플레이로 바다 아레나를 제패했어요!":"다른 브롤러로 다시 도전해 보세요!",[["다시 플레이",start],["브롤러/모드 선택",showSel,"cta alt"]]);
   }
   function draw(){
@@ -1189,27 +1199,27 @@ syncUI(); renderHome(); renderFriends();
     });
   }
   function autoAng(){
-    const me=fighters[0], tg=fighters.filter(o=>o.tm!==0&&!o.dead).sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y))[0];
+    const me=localFighter(), tg=fighters.filter(o=>o!==me&&!o.dead).sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y))[0];
     return tg ? Math.atan2(tg.y-me.y,tg.x-me.x) : Math.atan2(aim.y-me.y,aim.x-me.x);
   }
   function showSel(){
     run=false; cancelAnimationFrame(raf);
     ov("💥 산호 브롤스타즈",`선택: ${BRS[bi].e} ${BRS[bi].n} (궁극기: ${BRS[bi].u})\n모드를 골라 바로 시작하세요!`,
-      [["💎 3:3 보석 쟁탈전",()=>{mode=0;start();} ],["☠️ 솔로 쇼다운",()=>{mode=1;start();},"cta alt"]],true);
+      [["💎 3:3 보석 쟁탈전",()=>{mode=0;start();} ],[window.CORALOX_ROOM_JOINED?"⚔️ 친구 1대1 쇼다운":"☠️ 솔로 쇼다운",()=>{mode=1;start();},"cta alt"]],true);
     init();
   }
-  function start(){ init(); keys={}; $("g14-ov").hidden=true; run=true; last=performance.now(); raf=requestAnimationFrame(loop); }
+  function start(){ init(); keys={}; $("g14-ov").hidden=true; run=true; last=performance.now(); if(pvp&&!pvpHost){ draw(); return; } raf=requestAnimationFrame(loop); }
   function loop(ts){ if(!run) return; try{ const dt=Math.min(.05,(ts-last)/1000); last=ts; update(dt); if(run){ draw(); raf=requestAnimationFrame(loop); } }catch(e){ run=false; } }
 
   // 가상 조이스틱
   const jb=$("g14-joy"), jk=$("g14-knob");
-  const setJ=e=>{ const r=jb.getBoundingClientRect(), dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), d=Math.min(34,Math.hypot(dx,dy)), a=Math.atan2(dy,dx); joy.dx=Math.cos(a)*(d/34); joy.dy=Math.sin(a)*(d/34); jk.style.transform=`translate(calc(-50% + ${Math.cos(a)*d}px), calc(-50% + ${Math.sin(a)*d}px))`; };
+  const setJ=e=>{ const r=jb.getBoundingClientRect(), dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), d=Math.min(34,Math.hypot(dx,dy)), a=Math.atan2(dy,dx); joy.dx=Math.cos(a)*(d/34); joy.dy=Math.sin(a)*(d/34); if(pvp&&!pvpHost) emitInput(); jk.style.transform=`translate(calc(-50% + ${Math.cos(a)*d}px), calc(-50% + ${Math.sin(a)*d}px))`; };
   jb.onpointerdown=e=>{ e.preventDefault(); jb.setPointerCapture(e.pointerId); joy.on=true; setJ(e); };
   jb.onpointermove=e=>{ if(joy.on) setJ(e); };
-  jb.onpointerup=jb.onpointercancel=()=>{ joy.on=false; joy.dx=0; joy.dy=0; jk.style.transform="translate(-50%,-50%)"; };
-  $("g14-atk").onpointerdown=e=>{ e.preventDefault(); if(run) fire(fighters[0],false,autoAng()); };
-  $("g14-ult").onpointerdown=e=>{ e.preventDefault(); if(run) fire(fighters[0],true,autoAng()); };
-  cv.onpointerdown=e=>{ if(!run) return; const r=cv.getBoundingClientRect(); aim={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}; fire(fighters[0],e.button===2,Math.atan2(aim.y-fighters[0].y,aim.x-fighters[0].x)); };
+  jb.onpointerup=jb.onpointercancel=()=>{ joy.on=false; joy.dx=0; joy.dy=0; if(pvp&&!pvpHost) emitInput(); jk.style.transform="translate(-50%,-50%)"; };
+  $("g14-atk").onpointerdown=e=>{ e.preventDefault(); if(!run)return; if(pvp&&!pvpHost) emitInput({attack:true,ang:autoAng()}); else fire(localFighter(),false,autoAng()); };
+  $("g14-ult").onpointerdown=e=>{ e.preventDefault(); if(!run)return; if(pvp&&!pvpHost) emitInput({ult:true,ang:autoAng()}); else fire(localFighter(),true,autoAng()); };
+  cv.onpointerdown=e=>{ if(!run) return; const r=cv.getBoundingClientRect(); aim={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}; const me=localFighter(), ang=Math.atan2(aim.y-me.y,aim.x-me.x); if(pvp&&!pvpHost) emitInput(e.button===2?{ult:true,ang}:{attack:true,ang}); else fire(me,e.button===2,ang); };
   cv.oncontextmenu=e=>e.preventDefault();
   addEventListener("keydown",e=>{ if(activeGame==="g14"&&run&&!isTyping()){ const k=e.key.toLowerCase(); if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k)) e.preventDefault(); keys[k]=true; if(k===" ") fire(fighters[0],true,autoAng()); } });
   addEventListener("keyup",e=>{ keys[e.key.toLowerCase()]=false; });
