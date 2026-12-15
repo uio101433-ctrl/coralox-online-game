@@ -81,12 +81,12 @@ io.on('connection', socket => {
     pendingInvites.delete(socket.id);
     const roomId = `room-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const roomCode = String(1000 + Math.floor(Math.random() * 9000));
-    const room = { code: roomCode, members: new Set([inviterId, socket.id]) };
+    const room = { code: roomCode, hostId: inviterId, members: new Set([inviterId, socket.id]) };
     rooms.set(roomId, room);
     inviter.roomId = roomId; invitee.roomId = roomId;
     io.sockets.sockets.get(inviterId)?.join(roomId);
     socket.join(roomId);
-    io.to(roomId).emit('room:joined', { roomCode, players: roomPlayers(room) });
+    io.to(roomId).emit('room:joined', { roomCode, players: roomPlayers(room), hostId: inviterId });
     ack({ ok: true, roomCode });
   });
 
@@ -94,6 +94,29 @@ io.on('connection', socket => {
     const inviterId = pendingInvites.get(socket.id);
     pendingInvites.delete(socket.id);
     if (inviterId) io.to(inviterId).emit('friend:declined');
+  });
+
+  // Authoritative 1v1 Brawl: guest inputs go to the room host; host snapshots go to both players.
+  socket.on('room:brawl:input', data => {
+    const user = users.get(socket.id);
+    if (!user || !user.roomId) return;
+    const room = rooms.get(user.roomId);
+    if (!room || room.members.size !== 2 || socket.id === room.hostId) return;
+    const dx = Math.max(-1, Math.min(1, Number(data && data.dx) || 0));
+    const dy = Math.max(-1, Math.min(1, Number(data && data.dy) || 0));
+    const ang = Number(data && data.ang) || 0;
+    io.to(room.hostId).emit('room:brawl:input', {
+      dx, dy, ang,
+      attack: !!(data && data.attack),
+      ult: !!(data && data.ult)
+    });
+  });
+  socket.on('room:brawl:state', data => {
+    const user = users.get(socket.id);
+    if (!user || !user.roomId) return;
+    const room = rooms.get(user.roomId);
+    if (!room || socket.id !== room.hostId || room.members.size !== 2) return;
+    io.to(user.roomId).emit('room:brawl:state', data);
   });
 
   socket.on('room:chat', data => {
