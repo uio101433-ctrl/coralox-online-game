@@ -1,4 +1,4 @@
-const express = require('express');
+onst express = require('express');
 const http = require('http');
 const path = require('path');
 const { Server } = require('socket.io');
@@ -103,47 +103,3 @@ io.on('connection', socket => {
     const room = rooms.get(user.roomId);
     if (!room || room.members.size !== 2 || socket.id === room.hostId) return;
     const dx = Math.max(-1, Math.min(1, Number(data && data.dx) || 0));
-    const dy = Math.max(-1, Math.min(1, Number(data && data.dy) || 0));
-    const ang = Number(data && data.ang) || 0;
-    io.to(room.hostId).emit('room:brawl:input', {
-      dx, dy, ang,
-      attack: !!(data && data.attack),
-      ult: !!(data && data.ult)
-    });
-  });
-  socket.on('room:brawl:state', data => {
-    const user = users.get(socket.id);
-    if (!user || !user.roomId) return;
-    const room = rooms.get(user.roomId);
-    if (!room || socket.id !== room.hostId || room.members.size !== 2) return;
-    io.to(user.roomId).emit('room:brawl:state', data);
-  });
-
-  socket.on('room:chat', data => {
-    const user = users.get(socket.id);
-    if (!user || !user.roomId) return;
-    const message = String(data && data.message || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 180);
-    if (!message) return;
-    io.to(user.roomId).emit('room:chat', { name: user.name, avatar: user.avatar, message, at: Date.now() });
-  });
-
-  socket.on('room:launch', data => {
-    const user = users.get(socket.id);
-    if (!user || !user.roomId) return;
-    const gameId = String(data && data.gameId || '').slice(0, 16);
-    io.to(user.roomId).emit('room:launch', { gameId, by: user.name, socketId: socket.id });
-  });
-
-  socket.on('room:leave', () => leaveRoom(socket));
-  socket.on('disconnect', () => {
-    leaveRoom(socket);
-    const user = users.get(socket.id);
-    if (user) codeToSocket.delete(user.code);
-    users.delete(socket.id);
-    for (const [invitee, inviter] of pendingInvites) {
-      if (invitee === socket.id || inviter === socket.id) pendingInvites.delete(invitee);
-    }
-  });
-});
-
-server.listen(PORT, '0.0.0.0', () => console.log(`CORALOX online listening on ${PORT}`));
