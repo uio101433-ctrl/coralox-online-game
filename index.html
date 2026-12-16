@@ -1,1924 +1,642 @@
 <!DOCTYPE html>
 <html lang="ko" data-theme="light">
 <head>
-<meta charset="utf-8">
-<title>산호록스 - CORALOX</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#075985">
-<meta name="description" content="CORALOX - 바다 테마 미니게임 플랫폼">
-<style>
-/* =========================================================
-   산호록스 (CORALOX) - 100% 오프라인/공유 호환 로블록스 스타일 UI
-   ========================================================= */
-:root {
-  --bg: #f2f6fa;
-  --bg2: #ffffff;
-  --bg3: #e8f0f7;
-  --bd: #dce4ee;
-  --ink: #191b1d;
-  --dim: #5c6670;
-  --coral: #ff6f59;
-  --cyan: #00a2ff;
-  --sand: #f59e0b;
-  --green: #00b06f;
-  --green2: #008a56;
-  --shadow: 0 4px 14px rgba(15, 23, 42, .07);
-  --font: "Apple SD Gothic Neo", "Malgun Gothic", "NanumGothic", system-ui, -apple-system, sans-serif;
-}
-:root[data-theme="dark"] {
-  --bg: #1b2432;
-  --bg2: #243042;
-  --bg3: #2e3d54;
-  --bd: #3b4d68;
-  --ink: #f1f5f9;
-  --dim: #9fb0c7;
-  --sand: #ffd98e;
-  --shadow: 0 6px 18px rgba(0, 0, 0, .28);
-}
-*, *::before, *::after { box-sizing: border-box; }
-html, body {
-  margin: 0; padding: 0;
-  min-height: 100%; height: auto;
-  overflow-y: auto; overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  background: var(--bg); color: var(--ink);
-  font-family: var(--font);
-  line-height: 1.5;
-}
-[hidden] { display: none !important; pointer-events: none !important; }
-button { font-family: var(--font); font-weight: 700; cursor: pointer; border: 0; background: none; color: inherit; }
-button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+  <meta charset="utf-8">
+  <title>산호록스 - CORALOX</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#075985">
+  <style>
+    :root {
+      --bg: #f2f6fa;
+      --bg2: #ffffff;
+      --bg3: #e8f0f7;
+      --bd: #dce4ee;
+      --ink: #191b1d;
+      --dim: #5c6670;
+      --coral: #ff6f59;
+      --cyan: #0ea5e9;
+      --green: #00b06f;
+      --green2: #008a56;
+      --shadow: 0 6px 18px rgba(15, 23, 42, .08);
+      --font: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    }
+    :root[data-theme="dark"] {
+      --bg: #1b2432;
+      --bg2: #243042;
+      --bg3: #2e3d54;
+      --bd: #3b4d68;
+      --ink: #f1f5f9;
+      --dim: #9fb0c7;
+      --shadow: 0 8px 22px rgba(0, 0, 0, .32);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+    }
+    [hidden] { display: none !important; }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; border: 0; background: none; color: inherit; font-weight: 700; }
 
-/* 토스트 */
-#toastWrap { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 300; display: flex; flex-direction: column; gap: 6px; pointer-events: none; width: min(92vw, 340px); }
-.toast { background: #191b1d; color: #fff; border: 2px solid #ffd98e; border-radius: 14px; padding: 10px 16px; font-weight: 700; font-size: .92rem; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 58px;
+      padding: 0 16px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--bd);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.2rem; }
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--coral), #ff8e53);
+      transform: rotate(10deg);
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg3);
+      border: 1px solid var(--bd);
+      font-size: .84rem;
+      font-weight: 800;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #21c987, var(--green));
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 10px;
+      box-shadow: 0 4px 0 var(--green2);
+    }
+    .btn-secondary {
+      background: var(--bg3);
+      color: var(--ink);
+      border: 1px solid var(--bd);
+      padding: 9px 14px;
+      border-radius: 10px;
+    }
 
-/* 로블록스 스타일 상단 네비게이션 */
-.topbar { position: sticky; top: 0; z-index: 40; height: 58px; padding: 0 14px; background: var(--bg2); border-bottom: 1px solid var(--bd); display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.25rem; flex-shrink: 0; letter-spacing: -.5px; }
-.rblx-logo { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, var(--coral), #ff8e53); transform: rotate(12deg); display: grid; place-items: center; box-shadow: 0 2px 6px rgba(255,111,89,.35); }
-.rblx-logo::after { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--bg2); }
-.search-w { flex: 1; max-width: 380px; position: relative; }
-.search-w input, .m-search input { width: 100%; height: 38px; border-radius: 10px; border: 1.5px solid var(--bd); background: var(--bg); color: var(--ink); padding: 0 12px 0 34px; font-family: inherit; font-size: .88rem; }
-.search-w span, .m-search span { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); opacity: .6; pointer-events: none; }
-.m-search { display: none; position: relative; margin-bottom: 12px; }
-.top-r { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
-.coral-pill { display: flex; align-items: center; gap: 5px; background: var(--bg3); border: 1.5px solid var(--bd); padding: 5px 11px; border-radius: 99px; font-size: .9rem; color: #d97706; }
-:root[data-theme="dark"] .coral-pill { color: #ffd98e; }
-.ic-btn { width: 36px; height: 36px; border-radius: 10px; background: var(--bg3); border: 1.5px solid var(--bd); display: grid; place-items: center; font-size: 1rem; }
-.av-btn { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 99px; background: var(--bg3); border: 1.5px solid var(--bd); font-size: .84rem; }
-.av-c { width: 28px; height: 28px; border-radius: 50%; background: var(--bg2); display: grid; place-items: center; font-size: 1rem; border: 2.5px solid var(--cyan); }
-@media (max-width: 660px) { .search-w { display: none; } .m-search { display: block; } .av-btn .av-nm { display: none; } .av-btn { padding: 3px; } }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 48px; }
+    .hero {
+      border-radius: 18px;
+      padding: 22px;
+      color: #fff;
+      background: linear-gradient(120deg, #075985, #4338ca 55%, #be185d);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .hero h1 { margin: 6px 0 8px; font-size: clamp(1.4rem, 4vw, 1.9rem); }
+    .hero p { margin: 0 0 14px; opacity: .95; }
 
-/* 메인 컨테이너 & 하단 탭바 */
-main.wrap { max-width: 1040px; margin: 0 auto; padding: 16px 14px 96px; }
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--bg2); border-top: 1px solid var(--bd); padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; gap: 6px; box-shadow: 0 -2px 10px rgba(0,0,0,.04); }
-.tabbar button { flex: 1; max-width: 130px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 12px; font-size: .76rem; color: var(--dim); }
-.tabbar button.on { color: var(--ink); background: var(--bg3); }
-.tabbar .ic { font-size: 1.2rem; line-height: 1.1; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .panel {
+      background: var(--bg2);
+      border: 1px solid var(--bd);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .panel h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    .code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg3);
+      border: 1px solid var(--bd);
+      margin-bottom: 12px;
+    }
+    .code-val { font-size: 1.5rem; font-weight: 900; letter-spacing: 4px; }
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+    .input {
+      flex: 1;
+      height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--bd);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 0 12px;
+      font-size: .95rem;
+    }
 
-/* 홈 화면 */
-.hero { border-radius: 18px; padding: 20px 22px; background: linear-gradient(125deg, #0088ff, #7c3aed 52%, #ff6f59); color: #fff; margin-bottom: 16px; box-shadow: var(--shadow); cursor: pointer; }
-.hero-tag { display: inline-block; background: rgba(0,0,0,.28); padding: 3px 10px; border-radius: 99px; font-size: .78rem; margin-bottom: 6px; font-weight: 700; }
-.hero h2 { font-size: clamp(1.35rem, 4.5vw, 1.85rem); margin: 0 0 6px; font-weight: 900; }
-.hero p { margin: 0 0 14px; font-size: .9rem; opacity: .96; max-width: 560px; }
-.play-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--green); color: #fff; padding: 10px 22px; border-radius: 10px; font-size: 1.05rem; box-shadow: 0 4px 0 var(--green2); transition: transform .08s; }
-.play-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--green2); }
+    .party-members { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .member-chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg3);
+      border: 1px solid var(--bd);
+      font-size: .85rem;
+      font-weight: 700;
+    }
 
-.chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
-.chip { flex-shrink: 0; padding: 7px 13px; border-radius: 10px; background: var(--bg2); border: 1.5px solid var(--bd); color: var(--dim); font-size: .84rem; }
-.chip.on { background: var(--ink); color: var(--bg2); border-color: var(--ink); }
-.sec-h { font-size: 1.15rem; font-weight: 900; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; }
+    .game-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .game-card {
+      background: var(--bg2);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: left;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .game-card:hover { transform: translateY(-2px); }
 
-/* CORALOX 게임 플랫폼 업그레이드 */
-:root { --coral:#ff7058; --cyan:#27b9f4; }
-body { background: radial-gradient(ellipse at 12% 0%, rgba(39,185,244,.10), transparent 34%), var(--bg); }
-.topbar { backdrop-filter: blur(16px); background: color-mix(in srgb, var(--bg2) 90%, transparent); }
-.brand { letter-spacing:-.7px; }
-.rblx-logo { box-shadow: 0 0 0 4px rgba(255,111,89,.12), 0 5px 14px rgba(255,111,89,.32); }
-.hero { position:relative; isolation:isolate; overflow:hidden; min-height:190px; background: radial-gradient(circle at 85% 20%,rgba(255,255,255,.28),transparent 22%), linear-gradient(120deg,#075985,#4338ca 56%,#be185d); }
-.hero:after { content:"🪸"; position:absolute; z-index:-1; right:5%; bottom:-34px; font-size:clamp(6rem,20vw,10rem); opacity:.22; transform:rotate(-18deg); filter:drop-shadow(0 8px 12px #001); }
-.hero-tag { border:1px solid rgba(255,255,255,.24); backdrop-filter:blur(8px); }
-.play-btn { background:linear-gradient(180deg,#21c987,#07965e); box-shadow:0 5px 0 #05764b,0 8px 18px rgba(0,176,111,.25); }
-.card { position:relative; border-radius:17px; border-color:color-mix(in srgb,var(--bd) 70%,transparent); box-shadow:0 7px 18px rgba(15,23,42,.09),0 1px 2px rgba(15,23,42,.05); }
-.card:hover { transform:translateY(-5px) scale(1.015); box-shadow:0 13px 26px rgba(15,23,42,.16); }
-.thumb { overflow:hidden; isolation:isolate; text-shadow:0 3px 9px rgba(0,0,0,.35); }
-.thumb:before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 44%,rgba(0,0,0,.28)); }
-.thumb>span:not(.cat):not(.nw):not(.sub) { font-size:3.4rem; filter:drop-shadow(0 7px 6px rgba(0,0,0,.25)); animation:floaty 3.2s ease-in-out infinite; }
-@keyframes floaty { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-6px) rotate(3deg)} }
-.c-body { padding:11px 12px 13px; }
-.c-meta span:first-child { color:#e69a20; font-weight:800; }
-.box { box-shadow:0 7px 20px rgba(15,23,42,.07); }
-.btn-p { background:linear-gradient(135deg,#0ea5e9,#2563eb); box-shadow:0 3px 8px rgba(37,99,235,.18); }
-.tabbar { backdrop-filter:blur(16px); background:color-mix(in srgb,var(--bg2) 92%,transparent); }
-.friend-code { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px; border-radius:14px; color:#fff; background:linear-gradient(120deg,#075985,#4338ca 60%,#7c3aed); }
-.friend-code strong { font-size:1.65rem; letter-spacing:5px; font-variant-numeric:tabular-nums; }
-.friend-list { display:grid; gap:7px; margin-top:10px; }
-.friend-row { display:flex; align-items:center; gap:9px; padding:9px 11px; border:1px solid var(--bd); border-radius:12px; background:var(--bg); }
-.friend-avatar { width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bg3);font-size:1.2rem; }
-.friend-note { font-size:.78rem;color:var(--dim);line-height:1.5; }
-.online-soon { display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:99px;background:rgba(245,158,11,.13);color:#b77912;font-size:.72rem;font-weight:800; }
-@media (prefers-reduced-motion:reduce) { *,*:before,*:after { animation:none!important; transition:none!important; } }
+    .invite-banner {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 80;
+      width: min(92vw, 360px);
+      background: var(--bg2);
+      border: 2px solid var(--cyan);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, .28);
+    }
 
-/* 게임 카드 */
-.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
-@media (max-width: 900px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 620px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
-.card { background: var(--bg2); border: 1px solid var(--bd); border-radius: 14px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: transform .12s; }
-.card:hover { transform: translateY(-3px); }
-.thumb { aspect-ratio: 16/10; position: relative; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; }
-.thumb .cat { position: absolute; top: 7px; left: 7px; background: rgba(0,0,0,.52); color: #fff; padding: 2px 7px; border-radius: 6px; font-size: .68rem; font-weight: 700; }
-.thumb .nw { position: absolute; bottom: 7px; left: 7px; background: linear-gradient(90deg, #ff3b7f, #ff884d); color: #fff; padding: 2px 7px; border-radius: 6px; font-size: .68rem; font-weight: 700; }
-.thumb .sub { position: absolute; right: 8px; bottom: 5px; font-size: 1.2rem; }
-.c-body { padding: 10px 11px 11px; display: flex; flex-direction: column; gap: 4px; }
-.c-ttl { font-weight: 800; font-size: .94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.c-meta { display: flex; align-items: center; justify-content: space-between; font-size: .75rem; color: var(--dim); }
-
-/* 박스 / 상점 / 기록 */
-.box { background: var(--bg2); border: 1px solid var(--bd); border-radius: 16px; padding: 15px; margin-bottom: 14px; box-shadow: var(--shadow); }
-.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 9px; margin-top: 8px; }
-.s-item { background: var(--bg); border: 2px solid var(--bd); border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: .82rem; }
-.s-item.eq { border-color: var(--green); background: rgba(0,176,111,.12); }
-.s-item .em { font-size: 1.85rem; }
-.s-item .pr { font-size: .75rem; color: #d97706; }
-:root[data-theme="dark"] .s-item .pr { color: #ffd98e; }
-.txt-in { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--bd); background: var(--bg); color: var(--ink); font-family: inherit; font-size: .9rem; }
-.btn-p { background: var(--cyan); color: #fff; padding: 9px 16px; border-radius: 10px; font-size: .9rem; }
-.btn-s { background: var(--bg3); color: var(--ink); padding: 9px 14px; border-radius: 10px; font-size: .88rem; border: 1.5px solid var(--bd); }
-.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 9px; }
-.stat-card { background: var(--bg); border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
-
-/* 상세 모달 */
-.modal { position: fixed; inset: 0; z-index: 100; background: rgba(15,23,42,.62); display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
-.m-card { background: var(--bg2); border: 1px solid var(--bd); border-radius: 20px; width: 100%; max-width: 470px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
-.m-hero { aspect-ratio: 16/9; position: relative; display: flex; align-items: center; justify-content: center; font-size: 3.6rem; }
-.m-close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 1rem; }
-.m-body { padding: 18px; }
-.m-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--bg); border-radius: 12px; padding: 10px; text-align: center; margin: 12px 0; font-size: .78rem; }
-.m-info b { display: block; font-size: 1rem; color: var(--cyan); }
-
-/* 인게임 집중 뷰 */
-#gameView { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
-.ig-bar { position: sticky; top: 0; z-index: 60; height: 52px; padding: 0 14px; background: var(--bg2); color: var(--ink); border-bottom: 1px solid var(--bd); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.exit-btn { background: var(--bg3); color: var(--ink); border: 1px solid var(--bd); padding: 7px 12px; border-radius: 10px; font-size: .85rem; }
-.exit-btn:hover { background: var(--coral); color: #fff; border-color: var(--coral); }
-.ig-stage { padding: 14px 12px 54px; }
-.g-wrap { max-width: 460px; margin: 0 auto; }
-.g-wrap.wide { max-width: 560px; }
-.g-sub { margin: 0 0 8px; font-size: .86rem; color: var(--dim); text-align: center; }
-.g-hud { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-weight: 800; font-size: .88rem; margin-bottom: 8px; flex-wrap: wrap; }
-.g-hud span, .g-mini { background: var(--bg2); border: 1.5px solid var(--bd); padding: 3px 9px; border-radius: 99px; color: var(--ink); }
-.g-hud .hot { background: var(--coral) !important; color: #fff !important; border-color: var(--coral); }
-.cv-box { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 18px rgba(15,23,42,.18); background: #0a4f7c; }
-.cv-box canvas { display: block; width: 100%; }
-.ov { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; background: rgba(6,35,63,.86); color: #f2fffb; }
-.ov h2 { font-size: 1.45rem; margin: 0 0 6px; font-weight: 900; }
-.ov p { margin: 0 0 12px; max-width: 340px; font-size: .86rem; line-height: 1.45; white-space: pre-line; }
-.ob { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; max-width: 350px; }
-.cta { font-size: 1.05rem; border-radius: 99px; padding: 9px 22px; background: var(--coral); color: #fff; box-shadow: 0 4px 0 #b8402e; width: 100%; max-width: 210px; }
-.cta.alt { background: #2a8fb5; box-shadow: 0 4px 0 #1b6784; }
-.pill { font-size: .86rem; min-width: 44px; height: 38px; padding: 0 11px; border-radius: 99px; background: rgba(255,255,255,.18); color: #fff; }
-.pill.on { background: #ffd98e; color: #06233f; }
-.g-tip { font-size: .8rem; margin-top: 8px; color: var(--dim); text-align: center; }
-
-/* 개별 캔버스 비율 & 컨트롤 */
-#g14-c { aspect-ratio: 16/11; touch-action: none; cursor: crosshair; }
-#g13-c { aspect-ratio: 9/14; touch-action: none; }
-#g12-c, #g12-ac { aspect-ratio: 16/10; }
-#g11-c { aspect-ratio: 16/10; touch-action: none; cursor: crosshair; }
-#g10-c { aspect-ratio: 16/9; cursor: pointer; }
-#g9-c { aspect-ratio: 38/56; }
-#g8-c { aspect-ratio: 28/15; }
-#g7-c { aspect-ratio: 9/13; cursor: pointer; }
-#g6-c { aspect-ratio: 9/14; }
-#g4-c { aspect-ratio: 3/4; }
-#g3-c { aspect-ratio: 3/5; touch-action: none; cursor: pointer; }
-
-.subtabs { display: grid; gap: 6px; margin-bottom: 10px; }
-.subtabs button { padding: 8px 4px; border-radius: 10px; font-size: .82rem; background: var(--bg2); border: 1.5px solid var(--bd); color: var(--dim); }
-.subtabs button.on { background: linear-gradient(135deg, var(--coral), #f59e0b); color: #fff; border-color: var(--coral); }
-.pad4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 10px; }
-.pad4 button { height: 64px; border-radius: 14px; font-size: .88rem; color: #fff; background: #2a8fb5; box-shadow: 0 4px 0 #1b6784; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; touch-action: manipulation; }
-.pad4 button:active { transform: translateY(3px); }
-.pad3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-.pad3 button { height: 74px; border-radius: 16px; font-size: .92rem; color: #fff; background: #2a8fb5; box-shadow: 0 4px 0 #1b6784; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; touch-action: manipulation; }
-.pad3 button:active { transform: translateY(3px); }
-
-.g8-tray { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 10px; }
-.g8-tray button { position: relative; overflow: hidden; height: 68px; border-radius: 14px; background: #fff; color: #06233f; border: 1px solid var(--bd); box-shadow: 0 4px 0 rgba(6,35,63,.2); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .76rem; }
-.g8-tray .e { font-size: 1.65rem; line-height: 1.1; }
-.g8-tray .cd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(6,35,63,.42); pointer-events: none; }
-.g8-tray .no { opacity: .55; }
-.g8-tray .sp { background: #ffe9a8; }
-.g8-tray .ready { background: #8be8f2; outline: 3px solid #f59e0b; }
-
-.g7-elx { display: flex; align-items: center; gap: 8px; margin: 9px 0 7px; font-weight: 800; }
-.g7-bar { flex: 1; height: 15px; border-radius: 99px; background: var(--bg3); overflow: hidden; }
-.g7-bar i { display: block; height: 100%; width: 50%; background: linear-gradient(90deg, #b46cff, #e08bff); }
-.g7-tray { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-.g7-tray button { position: relative; height: 82px; border-radius: 14px; background: #fff; color: #06233f; border: 1px solid var(--bd); box-shadow: 0 4px 0 rgba(6,35,63,.2); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.g7-tray .e { font-size: 1.85rem; line-height: 1.1; }
-.g7-tray .cc { position: absolute; top: -4px; left: -4px; width: 22px; height: 22px; border-radius: 50%; background: #b46cff; color: #fff; font-size: .78rem; display: grid; place-items: center; }
-.g7-tray .sel { outline: 4px solid #f59e0b; transform: translateY(-4px); }
-.g7-tray .no { opacity: .5; }
-
-.g11-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
-.g11-slot { background: var(--bg2); border: 2px solid var(--bd); border-radius: 12px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; font-size: .74rem; }
-.g11-slot.on { border-color: var(--cyan); background: rgba(0,162,255,.12); }
-.ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
-.dpad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 44px); gap: 4px; }
-.dpad button { border-radius: 10px; background: var(--bg2); border: 1.5px solid var(--bd); font-size: 1.1rem; touch-action: manipulation; }
-.dpad button:active { background: var(--cyan); color: #fff; }
-
-.g12-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; max-height: 320px; overflow-y: auto; }
-.g12-card { background: var(--bg2); border: 2px solid var(--bd); border-radius: 12px; padding: 8px; text-align: left; display: flex; flex-direction: column; gap: 2px; }
-.g12-card.eq { border-color: var(--green); background: rgba(0,176,111,.1); }
-.g12-card.locked { opacity: .5; }
-
-/* 브롤스타즈 조이스틱 */
-.joy-base { width: 106px; height: 106px; border-radius: 50%; background: var(--bg3); border: 2px solid var(--bd); position: relative; touch-action: none; flex-shrink: 0; }
-.joy-knob { width: 44px; height: 44px; border-radius: 50%; background: var(--cyan); position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); pointer-events: none; box-shadow: 0 3px 8px rgba(0,0,0,.22); }
-
-/* 탐험(learn) */
-.l-wrap { max-width: 600px; margin: 0 auto; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
-.l-band { padding: 30px 18px; }
-.l-sun { background: linear-gradient(#7fe3f0, #2cc3d3); color: #05293f; }
-.l-mid { background: linear-gradient(#2cc3d3, #0b6e99); color: #fff; }
-.l-deep { background: linear-gradient(#0b6e99, #06233f); color: #f2fffb; }
-.l-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-.l-card { border-radius: 16px; padding: 12px 8px; min-height: 124px; background: rgba(255,255,255,.26); color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
-.l-card.open { background: #ffd98e; color: #06233f; }
-.l-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
-.l-tile { font-size: 1.9rem; border-radius: 12px; aspect-ratio: 1; background: rgba(255,255,255,.18); }
-.l-tile.bleach { filter: grayscale(1) brightness(1.9); background: rgba(255,255,255,.45); }
-.l-ox { display: flex; gap: 10px; margin: 12px 0; }
-.l-ox button { flex: 1; font-size: 1.6rem; border-radius: 14px; padding: 10px; background: rgba(255,255,255,.18); color: inherit; }
-.l-ox .good { background: #37c978; color: #06233f; }
-.l-ox .bad { background: var(--coral); color: #fff; }
-</style>
+    #gameView {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #0b1320;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    #gameView.pseudo-fullscreen {
+      width: 100vw;
+      height: 100vh;
+    }
+    .ig-bar {
+      height: 52px;
+      flex-shrink: 0;
+      padding: 0 14px;
+      background: #111c2e;
+      border-bottom: 1px solid rgba(255, 255, 255, .12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ig-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    #gameCanvas {
+      background: #072238;
+      border: 2px solid rgba(255, 255, 255, .16);
+      border-radius: 12px;
+      max-width: 100%;
+      max-height: 100%;
+    }
+    .status-msg { font-size: .86rem; color: var(--dim); margin-top: 8px; min-height: 20px; }
+  </style>
 </head>
 <body>
-
-<div id="toastWrap" aria-live="polite"></div>
-
-<!-- =========================================================
-     메인 플랫폼 쉘 (홈 / 아바타 상점 / 내 기록 / 공유 가이드)
-     ========================================================= -->
-<div id="shell">
   <header class="topbar">
-    <button class="brand" id="btnLogo" aria-label="산호록스 홈">
-      <span class="rblx-logo" aria-hidden="true"></span>
-      <span>산호록스 <small style="font-size:.68rem;color:var(--dim);font-weight:700">CORALOX</small></span>
-    </button>
-    <div class="search-w">
-      <span>🔍</span>
-      <input id="searchDesk" type="search" placeholder="체험 검색... (브롤, 골드런, 솔스, 라이벌)">
+    <div class="brand">
+      <span class="logo-mark"></span>
+      <span>산호록스 · CORALOX</span>
     </div>
-    <div class="top-r">
-      <button class="coral-pill" id="btnCoralShop" title="아바타 상점">🪸 <b id="hdrCorals">500</b></button>
-      <button class="ic-btn" id="btnTheme" title="라이트/다크 전환">🌙</button>
-      <button class="av-btn" id="btnProfile">
-        <span class="av-c" id="hdrAv">🐢</span>
-        <span class="av-nm" id="hdrName">산호록서</span>
-      </button>
+    <div class="top-actions">
+      <span class="pill" id="connBadge">연결 중...</span>
+      <button type="button" class="btn-secondary" id="themeBtn">테마</button>
     </div>
   </header>
 
   <main class="wrap">
-    <!-- 1. 홈(발견) -->
-    <section id="homeView">
-      <div class="m-search"><span>🔍</span><input id="searchMob" type="search" placeholder="체험 검색..."></div>
-      <div class="hero" id="heroBanner">
-        <span class="hero-tag">🔥 오늘의 추천 체험 · 3:3 보석 쟁탈전 &amp; 쇼다운</span>
-        <h2>💥 산호 브롤스타즈</h2>
-        <p>5종의 바다 브롤러(거북 쉘리·상어 콜트·문어 니타·해파리 포코·고래 엘프리모)로 3칸 탄창·궁극기·수풀 은신 액션을 즐겨보세요!</p>
-        <button class="play-btn" id="heroPlayBtn" type="button">▶ 플레이 (+100 🪸)</button>
-      </div>
-
-      <div class="chips" id="catChips">
-        <button class="chip on" data-cat="all">전체 (12)</button>
-        <button class="chip" data-cat="슈팅·배틀">💥 슈팅·배틀</button>
-        <button class="chip" data-cat="러너·액션">🏃 러너·액션</button>
-        <button class="chip" data-cat="리듬">🎵 리듬</button>
-        <button class="chip" data-cat="전략">⚔️ 전략</button>
-        <button class="chip" data-cat="탐험">🌊 탐험</button>
-      </div>
-
-      <h3 class="sec-h">🎮 산호록스 추천 체험 <span id="gridCnt" style="font-size:.86rem;color:var(--dim)">12개</span></h3>
-      <div class="grid" id="gameGrid"></div>
+    <section class="hero">
+      <span class="pill" style="background:rgba(0,0,0,.25);color:#fff;border-color:transparent;">파티 동시 플레이 &amp; 전체화면 지원</span>
+      <h1>친구와 친추하고 같은 게임으로 바로 입장</h1>
+      <p>친구 코드를 주고받아 파티 방을 만든 뒤, 방장이 게임을 선택하면 파티원 전체가 같은 게임 화면으로 함께 시작합니다.</p>
+      <button type="button" class="btn-primary" id="quickStartBtn">바로 게임 시작하기</button>
     </section>
 
-    <!-- 2. 아바타 상점 -->
-    <section id="shopView" hidden>
-      <div class="box" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-        <div>
-          <h2 style="margin:0 0 4px">🛍️ 아바타 상점</h2>
-          <p style="margin:0;font-size:.85rem;color:var(--dim)">게임을 시작하거나 한 판을 끝낼 때마다 🪸 +100 산호초가 지급돼요!</p>
-        </div>
-        <div class="coral-pill" style="font-size:1.05rem;padding:7px 14px">보유 🪸 <b id="shopCorals">500</b></div>
-      </div>
-      <div class="box"><h3 class="sec-h">🐾 아바타 (10종)</h3><div class="shop-grid" id="avShop"></div></div>
-      <div class="box"><h3 class="sec-h">🏷️ 칭호 (6종)</h3><div class="shop-grid" id="titleShop"></div></div>
-      <div class="box"><h3 class="sec-h">🎨 프로필 테두리 (6종)</h3><div class="shop-grid" id="borderShop"></div></div>
-    </section>
-
-    <!-- 3. 내 기록 -->
-    <section id="profileView" hidden>
-      <div class="box" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-        <div id="profAv" style="width:74px;height:74px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:2.5rem;border:4px solid var(--cyan)">🐢</div>
-        <div style="flex:1;min-width:190px">
-          <div id="profTitle" style="font-size:.82rem;color:var(--cyan);font-weight:800">산호 수호자</div>
-          <h2 id="profName" style="margin:2px 0 8px">산호록서</h2>
-          <div style="display:flex;gap:6px">
-            <input id="nickIn" class="txt-in" maxlength="12" placeholder="새 닉네임">
-            <button class="btn-p" id="nickSave">변경</button>
+    <div class="grid-2">
+      <section class="panel">
+        <h2>내 친구 코드 &amp; 초대</h2>
+        <div class="code-box">
+          <div>
+            <div style="font-size:.78rem;color:var(--dim);">내 접속 코드</div>
+            <div class="code-val" id="myCode">----</div>
           </div>
+          <input type="text" class="input" id="myNameInput" placeholder="닉네임" maxlength="12" style="max-width:140px;">
         </div>
-      </div>
-      <div class="box" id="friendsBox">
-        <h3 class="sec-h">👥 친구 시스템 <span class="online-soon">● 온라인 멀티 준비중</span></h3>
-        <div class="friend-code"><div><div style="font-size:.78rem;opacity:.85">내 친구 코드 · 접속할 때마다 새로 생성</div><strong id="myFriendCode">----</strong></div><button class="pill" id="copyFriendCode">📋 복사</button></div>
-        <div style="display:flex;gap:7px;margin-top:11px;align-items:center"><input id="friendCodeInput" class="txt-in" inputmode="numeric" maxlength="4" placeholder="친구의 4자리 코드" aria-label="친구 코드 입력"><button class="btn-p" id="addFriendBtn" style="white-space:nowrap">친구 추가</button></div>
-        <div id="friendList" class="friend-list"></div>
-        <div class="online-panel" style="margin-top:14px;padding:13px;border:1px solid var(--bd);border-radius:14px;background:var(--bg)">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>🌐 실시간 친구 방</b><span id="onlineStatus" class="online-soon">● 서버 연결 확인 중</span></div>
-          <p class="friend-note" style="margin:6px 0 10px">친구도 산호록스를 열어 둔 상태에서 친구 코드를 입력하면 초대할 수 있어요.</p>
-          <div style="display:flex;gap:7px"><input id="onlineInviteCode" class="txt-in" inputmode="numeric" maxlength="4" placeholder="온라인 친구 코드" aria-label="온라인 친구 코드"><button class="btn-p" id="onlineInviteBtn" style="white-space:nowrap">초대 보내기</button></div>
-          <div id="onlineRoom" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🎮 방 코드 <strong id="onlineRoomCode">----</strong></b><button class="btn-s" id="onlineLeaveBtn">방 나가기</button></div>
-            <div id="onlinePlayers" class="friend-list" style="margin-top:8px"></div>
-            <div style="display:flex;gap:7px;margin-top:9px"><select id="onlineGameSelect" class="txt-in" style="flex:1"><option value="g14">산호 브롤스타즈</option><option value="g11">산호 라이벌</option><option value="g7">바다 로얄</option><option value="g4">산호 점프맵</option><option value="g9">산호 펑킨</option><option value="g13">산호톰 골드런</option><option value="g12">산호 솔스 아레나</option><option value="g10">산호 대쉬</option><option value="g8">산호 대전쟁</option><option value="g6">무한 산호 계단</option><option value="g3">바다 지킴이 거북</option><option value="learn">렛츠고 호주 탐험</option></select><button class="btn-p" id="onlineLaunchBtn">같이 시작</button></div>
-            <div id="onlineChat" style="height:120px;overflow:auto;margin-top:10px;padding:8px;border-radius:10px;background:var(--bg2);font-size:.82rem"></div>
-            <div style="display:flex;gap:7px;margin-top:7px"><input id="onlineChatInput" class="txt-in" maxlength="180" placeholder="친구에게 메시지 보내기"><button class="btn-p" id="onlineChatSend">전송</button></div>
-          </div>
-          <p class="friend-note" style="margin:9px 0 0">실시간 초대·대기실·채팅·게임 시작 신호가 연결돼요. 현재 게임 플레이 화면과 점수/캐릭터 움직임은 각 기기에서 따로 실행됩니다.</p>
+        <div class="row">
+          <input type="text" class="input" id="inviteCodeInput" placeholder="친구 코드 4자리 입력" maxlength="6">
+          <button type="button" class="btn-primary" id="inviteBtn">친추 초대</button>
         </div>
-      </div>
-      <div class="box" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
-        <div><div style="font-size:.78rem;color:var(--dim)">총 플레이</div><b id="stPlays" style="font-size:1.2rem;color:var(--cyan)">0회</b></div>
-        <div><div style="font-size:.78rem;color:var(--dim)">총 클리어</div><b id="stWins" style="font-size:1.2rem;color:var(--green)">0회</b></div>
-        <div><div style="font-size:.78rem;color:var(--dim)">누적 산호초</div><b id="stCorals" style="font-size:1.2rem;color:var(--sand)">0 🪸</b></div>
-      </div>
-      <div class="box"><h3 class="sec-h">📊 12개 체험별 기록</h3><div class="stat-grid" id="statGrid"></div></div>
-    </section>
+        <div class="status-msg" id="friendStatus"></div>
+      </section>
 
-    <!-- 4. 공유 가이드 -->
-    <section id="shareView" hidden>
-      <div class="box">
-        <h2 style="margin:0 0 8px">📤 다른 사람에게 공유해도 100% 바로 실행돼요!</h2>
-        <p style="font-size:.9rem;color:var(--dim);margin:0 0 12px">
-          이 파일은 외부 라이브러리·CDN·폰트·서버가 전혀 없는 <b>순수 단일 HTML 파일</b>입니다.
-          카카오톡, 문자, 이메일로 이 HTML 파일을 그대로 보내거나 웹 호스팅(GitHub Pages, Netlify 등)에 올리면 누구나 클릭 한 번으로 바로 플레이할 수 있어요.
-        </p>
-        <div style="background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;font-size:.85rem;line-height:1.7">
-          ✅ <b>카카오톡 인앱 브라우저 · 시크릿 모드 완벽 호환:</b> 저장소가 차단된 환경에서는 자동으로 메모리 폴백(safeStorage)으로 전환되어 멈춤 없이 실행됩니다.<br>
-          ✅ <b>오프라인 실행 지원:</b> 인터넷이 끊긴 비행기 모드에서도 12개 게임과 사운드(Web Audio API)가 정상 작동합니다.<br>
-          ✅ <b>모바일 · PC 자동 대응:</b> 터치 스와이프·가상 조이스틱과 키보드·마우스를 모두 지원합니다.
+      <section class="panel">
+        <h2>현재 파티 방</h2>
+        <div id="partySummary">아직 파티 방에 있지 않습니다.</div>
+        <div class="party-members" id="partyMembers"></div>
+        <div class="row">
+          <button type="button" class="btn-secondary" id="leavePartyBtn" hidden>방 나가기</button>
         </div>
-        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn-p" id="btnCopyMsg">📋 친구 초대 문구 복사</button>
-        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>미니게임 선택 (방장 선택 시 파티 전체 동시 시작)</h2>
+      <div class="game-list">
+        <button type="button" class="game-card" data-game-id="coral-brawl">
+          <strong>⚔️ 산호 1v1 대난투</strong>
+          <span style="font-size:.85rem;color:var(--dim);">WASD/방향키 이동 + 스페이스바 물방울 발사로 친구와 대결합니다.</span>
+        </button>
+        <button type="button" class="game-card" data-game-id="reef-dash">
+          <strong>🐠 산호초 진주 수집</strong>
+          <span style="font-size:.85rem;color:var(--dim);">파티원과 함께 빛나는 진주를 모으며 점수를 겨룹니다.</span>
+        </button>
       </div>
     </section>
   </main>
 
-  <nav class="tabbar" aria-label="하단 메뉴">
-    <button class="on" data-tab="homeView"><span class="ic">🏠</span>홈</button>
-    <button data-tab="shopView"><span class="ic">🛍️</span>아바타 상점</button>
-    <button data-tab="profileView"><span class="ic">🏆</span>내 기록</button>
-    <button data-tab="shareView"><span class="ic">📤</span>공유 가이드</button>
-  </nav>
-</div>
-
-<!-- 체험 상세 모달 -->
-<div class="modal" id="detailModal" hidden>
-  <div class="m-card" role="dialog" aria-modal="true">
-    <div class="m-hero" id="mdHero"><span id="mdEm">🪸</span><button class="m-close" id="mdClose" aria-label="닫기">✕</button></div>
-    <div class="m-body">
-      <h2 id="mdTitle" style="margin:0 0 4px">제목</h2>
-      <div id="mdCat" style="font-size:.82rem;color:var(--dim);margin-bottom:12px">장르</div>
-      <button class="play-btn" id="mdPlay" style="width:100%;font-size:1.18rem;padding:12px">▶ 플레이 (+100 🪸)</button>
-      <button class="btn-s" id="mdInvite" style="width:100%;margin-top:8px">👥 내 친구 코드 공유하기</button>
-      <div class="m-info">
-        <div><span>내 플레이</span><b id="mdPlays">0회</b></div>
-        <div><span>클리어</span><b id="mdWins">0회</b></div>
-        <div><span>추천율</span><b id="mdRate">97%</b></div>
-      </div>
-      <p id="mdDesc" style="font-size:.88rem;margin:0 0 10px"></p>
-      <div style="background:var(--bg);padding:9px 11px;border-radius:10px;font-size:.8rem;color:var(--dim)">
-        <b style="color:var(--ink)">🎮 조작법:</b> <span id="mdCtrl"></span>
-      </div>
+  <div class="invite-banner" id="inviteBanner" hidden>
+    <div id="inviteText" style="font-weight:800;margin-bottom:10px;"></div>
+    <div class="row">
+      <button type="button" class="btn-primary" id="acceptInviteBtn">수락하고 방 입장</button>
+      <button type="button" class="btn-secondary" id="declineInviteBtn">거절</button>
     </div>
   </div>
-</div>
 
-<!-- =========================================================
-     인게임 집중 뷰 (12개 게임 패널)
-     ========================================================= -->
-<div id="gameView" hidden>
-  <header class="ig-bar">
-    <button class="exit-btn" id="btnExit">← 산호록스 홈</button>
-    <div id="igTitle" style="font-weight:900;font-size:1rem">게임</div>
-    <div class="coral-pill">🪸 <b id="igCorals">500</b></div>
-  </header>
-
-  <div class="ig-stage">
-    <!-- 1. g14 산호 브롤스타즈 -->
-    <div class="g-panel" id="panel-g14" hidden>
-      <div class="g-wrap wide">
-        <p class="g-sub">3칸 자동 재장전 탄창 · 노란 궁극기 · 수풀 은신! 친구 방에서는 친구와 1대1 쇼다운을 즐길 수 있어요.</p>
-        <div class="g-hud">
-          <span id="g14-m1">💎 우리 <b id="g14-g0">0</b> : <b id="g14-g1">0</b> 적</span>
-          <span>❤️ <b id="g14-hp">3600</b></span>
-          <span id="g14-cdw" hidden class="hot">⏱ 카운트 <b id="g14-cd">15</b>s</span>
-          <span>⚡ 궁극기 <b id="g14-up">0</b>%</span>
-        </div>
-        <div class="cv-box">
-          <canvas id="g14-c"></canvas>
-          <div class="ov" id="g14-ov"><h2 id="g14-ot"></h2><p id="g14-op"></p><div id="g14-br" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px"></div><div class="ob" id="g14-ob"></div></div>
-        </div>
-        <div class="ctrl-row">
-          <div class="joy-base" id="g14-joy"><div class="joy-knob" id="g14-knob"></div></div>
-          <div style="display:flex;gap:8px;flex:1;justify-content:flex-end">
-            <button class="btn-p" id="g14-atk" style="height:64px;flex:1;max-width:120px;font-size:1rem">🔫 공격</button>
-            <button class="cta" id="g14-ult" style="height:64px;flex:1.1;max-width:130px;padding:0;background:#f59e0b;box-shadow:0 4px 0 #b45309">⚡ 궁극기</button>
-          </div>
-        </div>
-        <p class="g-tip">모바일: 왼쪽 조이스틱 이동 + 공격/궁극기 버튼 · PC: WASD 이동 + 마우스 클릭(공격) / Space·우클릭(궁극기)</p>
+  <section id="gameView" hidden>
+    <div class="ig-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <strong id="activeGameTitle">게임 실행 중</strong>
+        <span class="pill" id="activeRoomPill" style="background:rgba(255,255,255,.12);color:#fff;border:0;">솔로</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="btn-secondary" id="fsBtn" style="background:#1e2f4a;color:#fff;border-color:rgba(255,255,255,.2);">⛶ 전체화면</button>
+        <button type="button" class="btn-secondary" id="exitGameBtn" style="background:#3a1d24;color:#fff;border-color:rgba(255,255,255,.2);">나가기</button>
       </div>
     </div>
-
-    <!-- 2. g13 산호톰 골드런: 백화 대추격 -->
-    <div class="g-panel" id="panel-g13" hidden>
-      <div class="g-wrap">
-        <p class="g-sub">열파 너구리(🦝🔥)를 추격해 🪙 골드바와 ❄️ 얼음으로 수온을 낮추고 백화 산호초를 복원하세요!</p>
-        <div class="g-hud">
-          <span>⭐ SCORE <b id="g13-sc">0</b></span>
-          <span>🏆 BEST <b id="g13-best">0</b></span>
-          <span>🏃 <b id="g13-dist">0</b>m</span>
-          <span>🪙 <b id="g13-gold">0</b></span>
-          <span id="g13-tpw">🌡️ <b id="g13-tp">26.0</b>°C</span>
-        </div>
-        <div class="subtabs" id="g13-tabs" style="grid-template-columns:1fr 1fr">
-          <button class="on" data-t="run">🏃 백화 대추격 (<b id="g13-mul">x1.0</b>)</button>
-          <button data-t="reef">🪸 산호초 복원소 (🪙 <b id="g13-bank">0</b>)</button>
-        </div>
-        <div id="g13-v-run">
-          <div id="g13-pw" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:22px;margin-bottom:6px"></div>
-          <div class="cv-box">
-            <canvas id="g13-c"></canvas>
-            <div class="ov" id="g13-ov"><h2 id="g13-ot"></h2><p id="g13-op"></p><div class="ob" id="g13-ob"></div></div>
-          </div>
-          <div class="pad4">
-            <button id="g13-lt">◀<span>왼쪽</span></button>
-            <button id="g13-up" style="background:var(--coral);box-shadow:0 4px 0 #b8402e">⬆<span>점프</span></button>
-            <button id="g13-dn" style="background:#7c3aed;box-shadow:0 4px 0 #5b21b6">⬇<span>슬라이드</span></button>
-            <button id="g13-rt">▶<span>오른쪽</span></button>
-          </div>
-          <p class="g-tip">화면 스와이프 · 하단 버튼 · PC 방향키/WASD/Space (수온 31.0°C 도달 시 종료)</p>
-        </div>
-        <div id="g13-v-reef" hidden>
-          <div class="box" style="padding:10px;margin-bottom:10px"><canvas id="g13-pano" style="display:block;width:100%;aspect-ratio:16/7;border-radius:12px"></canvas></div>
-          <div id="g13-reef-list" style="display:grid;gap:8px"></div>
-        </div>
-      </div>
+    <div class="ig-stage">
+      <canvas id="gameCanvas" width="800" height="480"></canvas>
     </div>
+  </section>
 
-    <!-- 3. g12 산호 솔스 아레나 -->
-    <div class="g-panel" id="panel-g12" hidden>
-      <div class="g-wrap wide">
-        <p class="g-sub">1 in 1 ~ 1 in 999,999,999 확률의 1,000종 아우라 수집 &amp; 실시간 아레나 결투!</p>
-        <div class="g-hud">
-          <span>🎲 <b id="g12-rolls">0</b></span>
-          <span>🍀 <b id="g12-luck">1.0x</b></span>
-          <span>💎 <b id="g12-coins">0</b></span>
-          <span>📖 <b id="g12-cnt">1</b>/1000</span>
-          <span>🏆 <b id="g12-wins">0</b>승</span>
-        </div>
-        <div class="subtabs" id="g12-tabs" style="grid-template-columns:repeat(4,1fr)">
-          <button class="on" data-t="roll">🎲 뽑기</button>
-          <button data-t="arena">⚔️ 아레나</button>
-          <button data-t="craft">🧪 물약·장비</button>
-          <button data-t="dex">📖 1000도감</button>
-        </div>
-        <div id="g12-v-roll">
-          <div style="font-size:.8rem;color:var(--dim);text-align:center;margin-bottom:5px" id="g12-bonus">10회 보너스 행운(2x)까지: 10회 남음</div>
-          <div class="cv-box">
-            <canvas id="g12-c"></canvas>
-            <div class="ov" id="g12-cut" hidden>
-              <div id="g12-cut-t" style="font-size:.88rem;letter-spacing:2px"></div>
-              <div id="g12-cut-e" style="font-size:3.8rem;margin:6px 0"></div>
-              <h2 id="g12-cut-n"></h2>
-              <p id="g12-cut-o" style="color:#ffd98e;font-size:1.15rem;font-weight:900"></p>
-              <button class="cta" id="g12-cut-ok">장착 및 확인</button>
-            </div>
-          </div>
-          <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:7px;margin-top:8px">
-            <button class="play-btn" id="g12-roll" style="height:50px">🎲 굴리기 (Space)</button>
-            <button class="btn-s" id="g12-auto" style="height:50px">⚡ 오토롤</button>
-            <button class="btn-s" id="g12-fast" style="height:50px">⏩ 빠름</button>
-          </div>
-          <p class="g-tip" id="g12-eq-txt">장착 중: 💧 잔잔한 물방울 (1 in 1)</p>
-        </div>
-        <div id="g12-v-arena" hidden>
-          <div class="cv-box">
-            <canvas id="g12-ac"></canvas>
-            <div class="ov" id="g12-aov" hidden><h2 id="g12-aot"></h2><p id="g12-aop"></p><div class="ob" id="g12-aob"></div></div>
-          </div>
-          <div class="ctrl-row">
-            <div class="dpad"><span></span><button id="g12-up">▲</button><span></span><button id="g12-lt">◀</button><button id="g12-dn">▼</button><button id="g12-rt">▶</button></div>
-            <div style="display:flex;gap:7px;flex:1;justify-content:flex-end">
-              <button class="btn-p" id="g12-atk" style="height:52px;flex:1;max-width:110px">⚔️ 탄막</button>
-              <button class="cta" id="g12-ult" style="height:52px;flex:1.2;max-width:130px;padding:0">✨ 궁극기</button>
-            </div>
-          </div>
-        </div>
-        <div id="g12-v-craft" hidden>
-          <div id="g12-pot-list" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"></div>
-          <div id="g12-gnt-list" style="display:grid;gap:8px"></div>
-        </div>
-        <div id="g12-v-dex" hidden>
-          <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
-            <input id="g12-q" class="txt-in" style="flex:1;min-width:130px" placeholder="이름 또는 #번호 검색">
-            <button class="btn-s" id="g12-own">🎒 보유중만</button>
-          </div>
-          <div class="g12-list" id="g12-dex-list"></div>
-          <div style="display:flex;justify-content:center;align-items:center;gap:10px;margin-top:8px;font-weight:800">
-            <button class="btn-s" id="g12-prev">◀ 이전</button><span id="g12-pg">1 / 25</span><button class="btn-s" id="g12-next">다음 ▶</button>
-          </div>
-        </div>
-      </div>
-    </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    (function () {
+      const socket = io({ reconnection: true, timeout: 20000 });
+      window.socket = socket;
 
-    <!-- 4. g11 산호 라이벌: 백화 수호전 -->
-    <div class="g-panel" id="panel-g11" hidden>
-      <div class="g-wrap wide">
-        <p class="g-sub">5판 3선승제 1인칭 3D FPS! 열파 라이벌을 냉각 무기로 막아 산호 백화를 저지하세요.</p>
-        <div class="g-hud">
-          <span>🏆 <b id="g11-rd">0 : 0</b></span><span>❤️ <b id="g11-hp">100</b></span><span>🔥 적 <b id="g11-ehp">110</b></span>
-          <span id="g11-tpw">🌡️ <b id="g11-tp">26.0</b>°C</span><span>🪸 <b id="g11-cr">100</b>%</span>
-        </div>
-        <div class="cv-box">
-          <canvas id="g11-c"></canvas>
-          <div class="ov" id="g11-ov"><h2 id="g11-ot"></h2><p id="g11-op"></p><div id="g11-lo" style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;justify-content:center"></div><div class="ob" id="g11-ob"></div></div>
-        </div>
-        <div class="g11-slots" id="g11-slots">
-          <button class="g11-slot on" data-s="0"><span style="font-size:1.25rem" id="g11-s0i">❄️</span><span id="g11-s0n">냉각 소총</span><small id="g11-s0a">30</small></button>
-          <button class="g11-slot" data-s="1"><span style="font-size:1.25rem">💧</span><span>심층 권총</span><small id="g11-s1a">12</small></button>
-          <button class="g11-slot" data-s="2"><span style="font-size:1.25rem">🗡️</span><span>빙결 검</span><small>근접</small></button>
-          <button class="g11-slot" data-s="3"><span style="font-size:1.25rem">💣</span><span>얼음 수류탄</span><small id="g11-s3c">준비</small></button>
-        </div>
-        <div class="ctrl-row">
-          <div class="dpad"><span></span><button id="g11-up">▲</button><span></span><button id="g11-lt">◀</button><button id="g11-dn">▼</button><button id="g11-rt">▶</button></div>
-          <div style="display:flex;flex-direction:column;gap:6px;flex:1;max-width:220px">
-            <button class="play-btn" id="g11-fire" style="height:46px">🔫 냉각 발사</button>
-            <div style="display:flex;gap:5px">
-              <button class="btn-s" id="g11-rl" style="flex:1;padding:6px">↺ 좌</button>
-              <button class="btn-s" id="g11-rr" style="flex:1;padding:6px">↻ 우</button>
-              <button class="btn-s" id="g11-dash" style="flex:1;padding:6px">💨 대시</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 5. g10 산호 대쉬 -->
-    <div class="g-panel" id="panel-g10" hidden>
-      <div class="g-wrap wide">
-        <p class="g-sub">신스 비트에 맞춰 원버튼 점프! 화면 탭·점프 버튼·Space/↑/W (홀드 시 연속 점프)</p>
-        <div class="g-hud">
-          <span>🔷 <b id="g10-st">1단계</b></span><span>🔄 시도 <b id="g10-att">1</b></span>
-          <span>🏁 <b id="g10-pct">0</b>% (최고 <b id="g10-best">0</b>%)</span>
-          <button class="g-mini" id="g10-snd">🔊</button>
-        </div>
-        <div class="cv-box">
-          <canvas id="g10-c"></canvas>
-          <div class="ov" id="g10-ov"><h2 id="g10-ot"></h2><p id="g10-op"></p><div class="ob" id="g10-ob"></div></div>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <button class="play-btn" id="g10-jump" style="flex:2;height:62px;font-size:1.15rem">⬆️ 점프 (홀드 연속 점프)</button>
-          <button class="btn-s" id="g10-prac" style="flex:1;height:62px">🚩 연습 OFF</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 6. g9 산호 펑킨 -->
-    <div class="g-panel" id="panel-g9" hidden>
-      <div class="g-wrap">
-        <p class="g-sub">떨어지는 산호초가 아래 홈에 닿을 때 리듬에 맞춰 눌러 쓰레기 DJ를 이기세요!</p>
-        <div class="g-hud">
-          <span>🎵 <b id="g9-sc">0</b></span><span>🔥 <b id="g9-cb">0</b>콤보</span><span>🎯 <b id="g9-ac">100</b>%</span>
-          <button class="g-mini" id="g9-snd">🔊</button>
-        </div>
-        <div class="cv-box">
-          <canvas id="g9-c"></canvas>
-          <div class="ov" id="g9-ov"><h2 id="g9-ot"></h2><p id="g9-op"></p><div class="ob" id="g9-ob"></div></div>
-        </div>
-        <div class="pad4">
-          <button id="g9-p0" style="background:#e11d74;box-shadow:0 4px 0 #9d174d">◀<span>D/←</span></button>
-          <button id="g9-p1" style="background:#0284c7;box-shadow:0 4px 0 #075985">▼<span>F/↓</span></button>
-          <button id="g9-p2" style="background:#16a34a;box-shadow:0 4px 0 #166534">▲<span>J/↑</span></button>
-          <button id="g9-p3" style="background:#ea580c;box-shadow:0 4px 0 #9a3412">▶<span>K/→</span></button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 7. g8 산호 대전쟁 -->
-    <div class="g-panel" id="panel-g8" hidden>
-      <div class="g-wrap wide">
-        <p class="g-sub">바다 생물을 소환하고 해류 대포를 쏴서 쓰레기 더미 성(🏭)을 부수세요!</p>
-        <div class="g-hud">
-          <span>⏱ <b id="g8-tm">0</b></span><span>💰 <b id="g8-mo">0</b></span><span>🏰 <b id="g8-b0">100</b>%</span><span>🏭 <b id="g8-b1">100</b>%</span>
-          <button class="g-mini" id="g8-spd">⏩ 1배속</button>
-        </div>
-        <div class="cv-box">
-          <canvas id="g8-c"></canvas>
-          <div class="ov" id="g8-ov"><h2 id="g8-ot"></h2><p id="g8-op"></p><div class="ob" id="g8-ob"></div></div>
-        </div>
-        <div class="g8-tray" id="g8-tray"></div>
-      </div>
-    </div>
-
-    <!-- 8. g7 바다 로얄 -->
-    <div class="g-panel" id="panel-g7" hidden>
-      <div class="g-wrap">
-        <p class="g-sub">카드를 고르고 아래쪽 우리 바다를 눌러 소환해 쓰레기 성 3개를 부수세요!</p>
-        <div class="g-hud">
-          <span>⏱ <b id="g7-tm">3:00</b></span><span>👑 부순 성 <b id="g7-cr">0</b>/3</span><span>🛡 내 성 <b id="g7-my">3</b>/3</span>
-        </div>
-        <div class="cv-box">
-          <canvas id="g7-c"></canvas>
-          <div class="ov" id="g7-ov"><h2 id="g7-ot"></h2><p id="g7-op"></p><div class="ob" id="g7-ob"></div></div>
-        </div>
-        <div class="g7-elx"><span>💧 <b id="g7-elt">5</b></span><div class="g7-bar"><i id="g7-el"></i></div><span id="g7-nx">다음 -</span></div>
-        <div class="g7-tray" id="g7-tray"></div>
-      </div>
-    </div>
-
-    <!-- 9. g6 무한 산호 계단 -->
-    <div class="g-panel" id="panel-g6" hidden>
-      <div class="g-wrap">
-        <p class="g-sub">하얀 산호 계단을 끝없이 오르며 쓰레기를 치워 색을 되찾으세요!</p>
-        <div class="g-hud">
-          <span>🪜 <b id="g6-h">0</b>칸</span><span>🧹 <b id="g6-cl">0</b></span>
-          <span id="g6-gpw">🌊 간격 <b id="g6-gp">5.0</b></span><span>🏆 <b id="g6-bs">0</b></span>
-        </div>
-        <div class="cv-box">
-          <canvas id="g6-c"></canvas>
-          <div class="ov" id="g6-ov"><h2 id="g6-ot"></h2><p id="g6-op"></p><div class="ob" id="g6-ob"></div></div>
-        </div>
-        <div class="pad3">
-          <button id="g6-bt">🔄<span>방향전환</span></button>
-          <button id="g6-bc" style="background:#37a56a;box-shadow:0 4px 0 #25774a">🧹<span>치우기</span></button>
-          <button id="g6-bk" style="background:var(--coral);box-shadow:0 4px 0 #b8402e">👣<span>오르기</span></button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 10. g4 산호 점프맵 -->
-    <div class="g-panel" id="panel-g4" hidden>
-      <div class="g-wrap">
-        <p class="g-sub">부서지는 하얀 산호, 성게, 해파리를 피해 🏁까지 점프하세요!</p>
-        <div class="g-hud">
-          <span>단계 <b id="g4-st">1</b></span><span>⏱ <b id="g4-tm">0</b>초</span><span>🐚 <b id="g4-cg">0/0</b></span><span>💦 <b id="g4-dd">0</b></span>
-        </div>
-        <div class="cv-box">
-          <canvas id="g4-c"></canvas>
-          <div class="ov" id="g4-ov"><h2 id="g4-ot"></h2><p id="g4-op"></p><div class="ob" id="g4-ob"></div></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px">
-          <div style="display:flex;gap:8px">
-            <button id="g4-bl" style="width:70px;height:62px;border-radius:14px;background:#2a8fb5;color:#fff;font-size:1.35rem;box-shadow:0 4px 0 #1b6784">◀</button>
-            <button id="g4-br" style="width:70px;height:62px;border-radius:14px;background:#2a8fb5;color:#fff;font-size:1.35rem;box-shadow:0 4px 0 #1b6784">▶</button>
-          </div>
-          <button id="g4-bj" style="flex:1;max-width:140px;height:62px;border-radius:14px;background:var(--coral);color:#fff;font-size:1.2rem;box-shadow:0 4px 0 #b8402e">점프</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 11. g3 바다 지킴이 거북 -->
-    <div class="g-panel" id="panel-g3" hidden>
-      <div class="g-wrap">
-        <p class="g-sub">거북이를 움직여 떨어지는 쓰레기를 막고 아래 산호 6개를 지켜주세요!</p>
-        <div class="g-hud">
-          <span>단계 <b id="g3-st">1</b></span><span>⏱ <b id="g3-tm">30</b>초</span><span>🗑 <b id="g3-cg">0</b></span><span>💀 <b id="g3-dd">0</b>/<b id="g3-mx">2</b></span>
-        </div>
-        <div class="cv-box">
-          <canvas id="g3-c"></canvas>
-          <div class="ov" id="g3-ov"><h2 id="g3-ot"></h2><p id="g3-op"></p><div class="ob" id="g3-ob"></div></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 12. learn 렛츠고 호주 탐험 -->
-    <div class="g-panel" id="panel-learn" hidden>
-      <div class="l-wrap">
-        <div class="l-band l-sun">
-          <span style="font-size:3.2rem;display:block">🐢</span>
-          <h1 style="margin:4px 0">렛츠고 호주!</h1>
-          <p>호주 해양 생물 6종 카드, 20초 산호 구조대, O/X 퀴즈로 바다를 배워요.</p>
-          <div class="l-cards" id="l-cards"></div>
-        </div>
-        <div class="l-band l-mid">
-          <h2 style="margin:0 0 6px">미니게임 · 백화된 산호 구조대</h2>
-          <div class="g-hud" style="font-size:1rem">
-            <span style="background:rgba(255,255,255,.2);border:0;color:#fff">점수 <b id="l-sc">0</b></span>
-            <span style="background:rgba(255,255,255,.2);border:0;color:#fff">남은 시간 <b id="l-tm">20</b>초</span>
-          </div>
-          <div class="l-grid" id="l-grid"></div>
-          <p id="l-gmsg" style="min-height:1.8em">시작을 누르면 하얘진 산호를 눌러 되살려요!</p>
-          <button class="cta" id="l-start" style="width:auto">구조 시작</button>
-        </div>
-        <div class="l-band l-deep">
-          <h2 style="margin:0 0 6px">O/X 퀴즈 (5문항)</h2>
-          <p id="l-qn" style="opacity:.8;font-size:.86rem;margin:0"></p>
-          <h3 id="l-q" style="font-size:1.25rem;margin:6px 0"></h3>
-          <div class="l-ox"><button id="l-o">O</button><button id="l-x">X</button></div>
-          <p id="l-qmsg" style="min-height:2em"></p>
-          <button class="cta" id="l-next" hidden style="width:auto">다음 문제</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script src="/socket.io/socket.io.js"></script>
-<script>
-/* =========================================================
-   safeStorage: 인앱 브라우저/시크릿/iframe/file:// 완벽 폴백
-   ========================================================= */
-const safeStorage = (function(){
-  const mem = {};
-  return {
-    get(k){ try { return window.localStorage.getItem(k); } catch(e) { return Object.prototype.hasOwnProperty.call(mem,k) ? mem[k] : null; } },
-    set(k, v){ try { window.localStorage.setItem(k, String(v)); } catch(e) { mem[k] = String(v); } }
-  };
-})();
-
-const $ = id => document.getElementById(id);
-const GAMES = {};
-let activeGame = null;
-
-function stopAllGames(){
-  try { Object.values(GAMES).forEach(g => { if(g && g.stop) g.stop(); }); } catch(e){}
-}
-
-/* 공용 Web Audio 사운드 */
-let sharedAC = null;
-function beep(freq, dur, type="sine", vol=0.11, slide=0){
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if(!AC) return;
-    if(!sharedAC) sharedAC = new AC();
-    if(sharedAC.state==="suspended") sharedAC.resume();
-    const now = sharedAC.currentTime, o = sharedAC.createOscillator(), g = sharedAC.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, now);
-    if(slide) o.frequency.exponentialRampToValueAtTime(slide, now + dur);
-    g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    o.connect(g); g.connect(sharedAC.destination); o.start(now); o.stop(now + dur);
-  } catch(e){}
-}
-
-const CATALOG = [
-  { id:"g14", name:"산호 브롤스타즈", cat:"슈팅·배틀", em:"💥", sub:"💎🐢", nw:1, rate:98, active:"3.4천", bg:"linear-gradient(135deg,#7c3aed,#ec4899)", desc:"3:3 보석 쟁탈전 & 솔로 쇼다운! 5종 바다 브롤러, 3칸 자동 재장전 탄창, 노란 궁극기 게이지, 수풀 은신, 바위 엄폐물까지 완비!", ctrl:"모바일 조이스틱+공격/궁극기 · PC WASD+마우스 클릭/Space" },
-  { id:"g13", name:"산호톰 골드런: 백화 대추격", cat:"러너·액션", em:"🐱", sub:"🪙❄️", nw:1, rate:98, active:"2.6천", bg:"linear-gradient(135deg,#ff6f59,#f59e0b)", desc:"열파 너구리(🦝🔥)를 추격하는 3레인 러너! 실시간 점수(SCORE)·최고 점수(BEST)·수온을 보며 골드바로 백화된 산호초를 복원하세요.", ctrl:"화면 스와이프 · 하단 4버튼 · PC 방향키/WASD/Space" },
-  { id:"g12", name:"산호 솔스 아레나", cat:"슈팅·배틀", em:"✨", sub:"🌌👑", nw:1, rate:97, active:"3.1천", bg:"linear-gradient(135deg,#0284c7,#a855f7)", desc:"1 in 1 ~ 1 in 999,999,999 절대 산호신까지 정확히 1,000종의 아우라를 뽑아 장착하고 실시간 아레나 결투를 펼치세요!", ctrl:"굴리기(Space) · 아레나 WASD/패드 · 탄막(J)/궁극기(K)" },
-  { id:"g11", name:"산호 라이벌: 백화 수호전", cat:"슈팅·배틀", em:"🔫", sub:"❄️🪸", rate:96, active:"1.8천", bg:"linear-gradient(135deg,#0088ff,#00b06f)", desc:"5판 3선승제 1인칭 3D 레이캐스팅 FPS! 수온 상승 시 3D 산호 벽이 백화되며 냉각 무기와 얼음 수류탄으로 지켜내세요.", ctrl:"드래그 조준 · 하단 패드 · PC WASD/Space/Shift/1~4" },
-  { id:"g10", name:"산호 대쉬", cat:"리듬", em:"🔷", sub:"⚡🪸", rate:95, active:"1.5천", bg:"linear-gradient(135deg,#00d68f,#0284c7)", desc:"지오메트리 대쉬 스타일 원버튼 리듬 러너! 3단계 스테이지, 점프 패드, 공중 링, 중력 반전 포털, 연습 모드를 지원합니다.", ctrl:"화면 탭 · 점프 버튼 · Space/↑/W (홀드 연속 점프)" },
-  { id:"g9", name:"산호 펑킨", cat:"리듬", em:"🎵", sub:"🪸🎤", rate:96, active:"1.2천", bg:"linear-gradient(135deg,#ff3b7f,#7c3aed)", desc:"FNF 스타일 4레인 리듬 배틀! Web Audio 신스 비트에 맞춰 떨어지는 산호초를 눌러 쓰레기 DJ 3곡을 정복하세요.", ctrl:"하단 4색 버튼 또는 ←↓↑→ / D·F·J·K" },
-  { id:"g8", name:"산호 대전쟁", cat:"전략", em:"🪸", sub:"🐋🦈", rate:97, active:"2.0천", bg:"linear-gradient(135deg,#0ea5e9,#2563eb)", desc:"냥코대전쟁 스타일 5단계 가로 진격 디펜스! 6종 바다 생물 출격, 지갑 업그레이드, 30초 해류 대포, 1x/2x 배속 지원.", ctrl:"하단 버튼 또는 1~6(소환), Q(지갑), W(대포)" },
-  { id:"g7", name:"바다 로얄", cat:"전략", em:"⚔️", sub:"🐙🐬", rate:95, active:"1.6천", bg:"linear-gradient(135deg,#8b5cf6,#ec4899)", desc:"클래시 로얄 스타일 3분 실시간 카드 대전! 엘릭서(💧)로 바다 생물 8종을 배치해 쓰레기 성 3개를 모두 부수세요.", ctrl:"카드 선택 후 아래쪽 우리 바다 터치/클릭 (1~4)" },
-  { id:"g6", name:"무한 산호 계단", cat:"러너·액션", em:"🪜", sub:"🧹🌊", rate:94, active:"980", bg:"linear-gradient(135deg,#10b981,#0d9488)", desc:"방향 전환·오르기·쓰레기 치우기 3버튼으로 차오르는 쓰레기 파도를 피해 산호 계단을 끝없이 올라가세요!", ctrl:"하단 3버튼 또는 ←/A(전환), →/D(오르기), ↓/S/Space(치우기)" },
-  { id:"g4", name:"산호 점프맵", cat:"러너·액션", em:"🦘", sub:"🐢🐚", rate:93, active:"850", bg:"linear-gradient(135deg,#f59e0b,#ef4444)", desc:"부서지는 백화 산호, 이동 발판, 성게와 해파리를 피해 🏁까지 이동하는 5단계 체크포인트 점프맵!", ctrl:"하단 ◀ ▶ 점프 버튼 또는 방향키·WASD·Space" },
-  { id:"g3", name:"바다 지킴이 거북", cat:"전략", em:"🐢", sub:"🚢💧", rate:94, active:"760", bg:"linear-gradient(135deg,#14b8a6,#1d4ed8)", desc:"위에서 떨어지는 쓰레기를 가로막아 아래 산호 6개를 지켜내세요! 💧 물방울로 다친 산호를 회복할 수 있어요.", ctrl:"화면 드래그 또는 방향키/WASD" },
-  { id:"learn", name:"렛츠고 호주 탐험", cat:"탐험", em:"🌊", sub:"🐋❓", rate:99, active:"640", bg:"linear-gradient(135deg,#0284c7,#0f172a)", desc:"호주 해양 생물 6종 카드 뒤집기, 20초 백화 산호 클릭 구조 미니게임, O/X 퀴즈 5문항을 즐겨요.", ctrl:"터치 및 클릭" }
-];
-
-const SHOP_AV = [
-  { em:"🐢", n:"바다거북", p:0 }, { em:"🤿", n:"다이버", p:150 }, { em:"🐱", n:"산호톰", p:200 },
-  { em:"🦈", n:"상어", p:300 }, { em:"🐋", n:"혹등고래", p:400 }, { em:"🐙", n:"문어", p:400 },
-  { em:"🐬", n:"돌고래", p:500 }, { em:"🦀", n:"꽃게", p:600 }, { em:"🐠", n:"열대어", p:700 },
-  { em:"🪸", n:"산호신", p:1000 }
-];
-const SHOP_TT = [
-  { t:"산호 수호자", p:0 }, { t:"백화 구조대", p:200 }, { t:"산호록스 VIP", p:350 },
-  { t:"심해 탐험가", p:500 }, { t:"아우라 마스터", p:650 }, { t:"전설의 브롤러", p:800 }
-];
-const SHOP_BD = [
-  { n:"아쿠아", c:"#00a2ff", p:0 }, { n:"코랄", c:"#ff6f59", p:150 }, { n:"에메랄드", c:"#00b06f", p:250 },
-  { n:"골드", c:"#f59e0b", p:350 }, { n:"퍼플", c:"#a855f7", p:450 }, { n:"프리즘", c:"#ec4899", p:600 }
-];
-
-const SKEY = "coralox_share_v1";
-let ST = {
-  theme:"light", corals:500, earned:0,
-  prof:{ name:"산호록서", av:"🐢", bd:"#00a2ff", tt:"산호 수호자", avs:["🐢"], tts:["산호 수호자"], bds:["#00a2ff"] },
-  stats:{}
-};
-(function loadST(){
-  try {
-    const raw = safeStorage.get(SKEY);
-    if(raw){ const d = JSON.parse(raw); ST = { ...ST, ...d, prof:{ ...ST.prof, ...(d.prof||{}) } }; }
-  } catch(e){}
-})();
-function saveST(){ try { safeStorage.set(SKEY, JSON.stringify(ST)); } catch(e){} }
-
-function toast(msg){
-  try {
-    const w = $("toastWrap"), el = document.createElement("div");
-    el.className = "toast"; el.textContent = msg; w.appendChild(el);
-    setTimeout(()=>{ el.style.opacity="0"; el.style.transition="opacity .25s"; setTimeout(()=>el.remove(), 260); }, 1800);
-  } catch(e){}
-}
-function addCorals(amt, msg){ ST.corals += amt; ST.earned += amt; saveST(); syncUI(); if(msg) toast(msg); }
-window.logPlay = function(id, win, meta){
-  try {
-    const s = ST.stats[id] || { plays:0, wins:0, best:0 };
-    s.plays++; if(win) s.wins++;
-    if(meta && typeof meta.best==="number" && meta.best>s.best) s.best = meta.best;
-    ST.stats[id] = s;
-    addCorals(100, "🪸 산호초 +100 획득!");
-  } catch(e){}
-};
-
-function syncUI(){
-  document.documentElement.setAttribute("data-theme", ST.theme);
-  $("btnTheme").textContent = ST.theme==="dark" ? "☀️" : "🌙";
-  $("hdrCorals").textContent = ST.corals;
-  $("igCorals").textContent = ST.corals;
-  $("shopCorals").textContent = ST.corals;
-  $("hdrAv").textContent = ST.prof.av;
-  $("hdrAv").style.borderColor = ST.prof.bd;
-  $("hdrName").textContent = ST.prof.name;
-}
-
-let curCat = "all", curQ = "", modalId = null;
-function renderHome(){
-  const grid = $("gameGrid"); grid.innerHTML = "";
-  const q = curQ.trim().toLowerCase();
-  const list = CATALOG.filter(g => (curCat==="all" || g.cat===curCat) && (!q || g.name.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q)));
-  $("gridCnt").textContent = list.length + "개";
-  list.forEach(g => {
-    const el = document.createElement("div"); el.className = "card";
-    el.innerHTML = `<div class="thumb" style="background:${g.bg}"><span class="cat">${g.cat}</span>${g.nw?'<span class="nw">NEW</span>':''}<span>${g.em}</span><span class="sub">${g.sub}</span></div><div class="c-body"><div class="c-ttl">${g.name}</div><div class="c-meta"><span>👍 ${g.rate}%</span><span>👥 ${g.active}</span></div></div>`;
-    el.onclick = () => openModal(g.id);
-    grid.appendChild(el);
-  });
-}
-
-function openModal(id){
-  const g = CATALOG.find(x=>x.id===id); if(!g) return;
-  modalId = id;
-  const s = ST.stats[id] || { plays:0, wins:0 };
-  $("mdHero").style.background = g.bg;
-  $("mdEm").textContent = g.em + " " + g.sub;
-  $("mdTitle").textContent = g.name;
-  $("mdCat").textContent = "산호록스 공식 · " + g.cat + " · 👥 " + g.active + "명";
-  $("mdPlays").textContent = s.plays + "회";
-  $("mdWins").textContent = s.wins + "회";
-  $("mdRate").textContent = g.rate + "%";
-  $("mdDesc").textContent = g.desc;
-  $("mdCtrl").textContent = g.ctrl;
-  $("detailModal").hidden = false;
-}
-
-function launchGame(id){
-  try {
-    $("detailModal").hidden = true;
-    stopAllGames();
-    activeGame = id;
-    addCorals(100, "🪸 산호초 +100 획득!");
-    const g = CATALOG.find(x=>x.id===id);
-    $("igTitle").textContent = g ? `${g.em} ${g.name}` : id;
-    $("shell").hidden = true;
-    $("gameView").hidden = false;
-    $("gameView").scrollTop = 0;
-    document.querySelectorAll(".g-panel").forEach(p => p.hidden = p.id !== "panel-" + id);
-    if(GAMES[id] && GAMES[id].open) GAMES[id].open();
-  } catch(e){ toast("⚠️ 실행 중 오류가 발생했어요."); }
-}
-
-function exitGame(){
-  stopAllGames();
-  activeGame = null;
-  $("gameView").hidden = true;
-  $("shell").hidden = false;
-  renderHome();
-}
-
-function renderShop(){
-  const p = ST.prof;
-  const fill = (id, arr, ownedArr, eqVal, mkHtml, onBuy) => {
-    const box = $(id); box.innerHTML = "";
-    arr.forEach(it => {
-      const own = ownedArr.includes(it.key), eq = eqVal === it.key;
-      const b = document.createElement("button"); b.className = "s-item" + (eq?" eq":"");
-      b.innerHTML = mkHtml(it, own, eq);
-      b.onclick = () => {
-        if(own) onBuy(it);
-        else if(ST.corals >= it.p){ ST.corals -= it.p; ownedArr.push(it.key); onBuy(it); toast(`✅ 구매 완료! (-${it.p} 🪸)`); }
-        else toast("산호초가 부족해요! 게임을 플레이해 모아보세요 🪸");
-        saveST(); syncUI(); renderShop();
+      const state = {
+        myCode: null,
+        roomCode: null,
+        hostId: null,
+        players: [],
+        activeGameId: null,
+        animId: null,
+        me: { x: 200, y: 240, hp: 100, score: 0 },
+        peer: { x: 600, y: 240, hp: 100, score: 0 },
+        bubbles: [],
+        pearls: [],
+        keys: new Set(),
+        lastShot: 0
       };
-      box.appendChild(b);
-    });
-  };
-  fill("avShop", SHOP_AV.map(x=>({...x, key:x.em})), p.avs, p.av, (x,o,e)=>`<span class="em">${x.em}</span><span>${x.n}</span><span class="pr">${e?"장착중":o?"보유함":"🪸 "+x.p}</span>`, x=>{ p.av=x.em; });
-  fill("titleShop", SHOP_TT.map(x=>({...x, key:x.t})), p.tts, p.tt, (x,o,e)=>`<span>${x.t}</span><span class="pr">${e?"장착중":o?"보유함":"🪸 "+x.p}</span>`, x=>{ p.tt=x.t; });
-  fill("borderShop", SHOP_BD.map(x=>({...x, key:x.c})), p.bds, p.bd, (x,o,e)=>`<span style="width:26px;height:26px;border-radius:50%;background:${x.c};border:2px solid #fff"></span><span>${x.n}</span><span class="pr">${e?"장착중":o?"보유함":"🪸 "+x.p}</span>`, x=>{ p.bd=x.c; });
-}
 
-function renderStats(){
-  const p = ST.prof;
-  $("profAv").textContent = p.av; $("profAv").style.borderColor = p.bd;
-  $("profTitle").textContent = p.tt; $("profName").textContent = p.name; $("nickIn").value = p.name;
-  const grid = $("statGrid"); grid.innerHTML = "";
-  let tp = 0, tw = 0;
-  CATALOG.forEach(g => {
-    const s = ST.stats[g.id] || { plays:0, wins:0, best:0 };
-    tp += s.plays; tw += s.wins;
-    const d = document.createElement("div"); d.className = "stat-card";
-    d.innerHTML = `<span style="font-size:1.6rem">${g.em}</span><div><div style="font-weight:800">${g.name}</div><div style="font-size:.76rem;color:var(--dim)">플레이 ${s.plays}회 · 클리어 ${s.wins}회${s.best?' · 최고 '+s.best:''}</div></div>`;
-    grid.appendChild(d);
-  });
-  $("stPlays").textContent = tp + "회"; $("stWins").textContent = tw + "회"; $("stCorals").textContent = ST.earned + " 🪸";
-}
+      const el = {
+        connBadge: document.getElementById('connBadge'),
+        themeBtn: document.getElementById('themeBtn'),
+        myCode: document.getElementById('myCode'),
+        myNameInput: document.getElementById('myNameInput'),
+        inviteCodeInput: document.getElementById('inviteCodeInput'),
+        inviteBtn: document.getElementById('inviteBtn'),
+        friendStatus: document.getElementById('friendStatus'),
+        partySummary: document.getElementById('partySummary'),
+        partyMembers: document.getElementById('partyMembers'),
+        leavePartyBtn: document.getElementById('leavePartyBtn'),
+        inviteBanner: document.getElementById('inviteBanner'),
+        inviteText: document.getElementById('inviteText'),
+        acceptInviteBtn: document.getElementById('acceptInviteBtn'),
+        declineInviteBtn: document.getElementById('declineInviteBtn'),
+        quickStartBtn: document.getElementById('quickStartBtn'),
+        gameView: document.getElementById('gameView'),
+        activeGameTitle: document.getElementById('activeGameTitle'),
+        activeRoomPill: document.getElementById('activeRoomPill'),
+        fsBtn: document.getElementById('fsBtn'),
+        exitGameBtn: document.getElementById('exitGameBtn'),
+        canvas: document.getElementById('gameCanvas')
+      };
 
-function switchTab(id){
-  ["homeView","shopView","profileView","shareView"].forEach(v => $(v).hidden = v !== id);
-  document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
-  if(id==="homeView") renderHome(); else if(id==="shopView") renderShop(); else if(id==="profileView") { renderStats(); renderFriends(); }
-  window.scrollTo(0, 0);
-}
+      const GAME_NAMES = {
+        'coral-brawl': '⚔️ 산호 1v1 대난투',
+        'reef-dash': '🐠 산호초 진주 수집'
+      };
 
-document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
-$("btnLogo").onclick = () => switchTab("homeView");
-$("btnCoralShop").onclick = () => switchTab("shopView");
-$("btnProfile").onclick = () => switchTab("profileView");
-$("heroBanner").onclick = () => openModal("g14");
-$("heroPlayBtn").onclick = e => { e.stopPropagation(); launchGame("g14"); };
-$("btnTheme").onclick = () => { ST.theme = ST.theme==="dark"?"light":"dark"; saveST(); syncUI(); };
-document.querySelectorAll("#catChips .chip").forEach(c => c.onclick = () => {
-  curCat = c.dataset.cat; document.querySelectorAll("#catChips .chip").forEach(x => x.classList.toggle("on", x===c)); renderHome();
-});
-["searchDesk","searchMob"].forEach(id => $(id).addEventListener("input", e => {
-  curQ = e.target.value; $(id==="searchDesk"?"searchMob":"searchDesk").value = curQ; renderHome();
-}));
-$("mdClose").onclick = () => $("detailModal").hidden = true;
-$("detailModal").onclick = e => { if(e.target.id==="detailModal") $("detailModal").hidden = true; };
-$("mdPlay").onclick = () => { if(modalId) launchGame(modalId); };
-$("btnExit").onclick = exitGame;
-$("nickSave").onclick = () => { const v = $("nickIn").value.trim(); if(!v) return; ST.prof.name = v.slice(0,12); saveST(); syncUI(); renderStats(); toast("닉네임이 변경되었어요!"); };
-$("btnCopyMsg").onclick = () => {
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = "🌊 산호록스 (CORALOX)에서 12가지 바다 보호 게임을 같이 즐겨요! HTML 파일을 열면 설치 없이 바로 실행됩니다.";
-    document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
-    toast("📋 초대 문구가 복사되었어요!");
-  } catch(e){ toast("복사를 지원하지 않는 환경이에요."); }
-};
-// 친구 코드: 페이지를 새로 열 때마다 4자리 숫자를 새로 발급합니다.
-let MY_FRIEND_CODE = String(Math.floor(1000 + Math.random() * 9000));
-ST.friends = Array.isArray(ST.friends) ? ST.friends : [];
-function renderFriends(){
-  const code = $("myFriendCode"); if(code) code.textContent = MY_FRIEND_CODE;
-  const list = $("friendList"); if(!list) return;
-  list.innerHTML = "";
-  if(!ST.friends.length){ list.innerHTML = '<div class="friend-note" style="padding:8px 2px">아직 등록된 친구가 없어요. 친구에게 코드를 받아 추가해 보세요!</div>'; return; }
-  ST.friends.forEach((f,i)=>{
-    const row=document.createElement("div"); row.className="friend-row";
-    row.innerHTML=`<span class="friend-avatar">${f.avatar||"🐬"}</span><div style="flex:1;min-width:0"><b>${f.name||"바다 친구"}</b><div class="friend-note">친구 코드 ${f.code}</div></div><button class="btn-s" data-remove="${i}" style="padding:6px 9px">삭제</button>`;
-    row.querySelector("button").onclick=()=>{ ST.friends.splice(i,1); saveST(); renderFriends(); toast("친구 목록에서 삭제했어요."); };
-    list.appendChild(row);
-  });
-}
-function copyText(text){
-  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(()=>toast("📋 복사했어요!")).catch(()=>fallbackCopy(text)); }
-  else fallbackCopy(text);
-}
-function fallbackCopy(text){ const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");toast("📋 복사했어요!");}catch(e){toast("복사를 지원하지 않는 환경이에요.");} ta.remove(); }
-$("copyFriendCode").onclick=()=>copyText(MY_FRIEND_CODE);
-$("addFriendBtn").onclick=()=>{
-  const input=$("friendCodeInput"), code=input.value.trim();
-  if(!/^\d{4}$/.test(code)){ toast("친구 코드는 숫자 4자리로 입력해 주세요."); return; }
-  if(code===MY_FRIEND_CODE){ toast("내 코드는 친구로 추가할 수 없어요."); return; }
-  if(ST.friends.some(f=>f.code===code)){ toast("이미 추가된 친구 코드예요."); return; }
-  ST.friends.push({code,name:"바다 친구",avatar:"🐬"}); saveST(); input.value=""; renderFriends(); toast("친구 코드를 목록에 추가했어요!");
-};
-$("friendCodeInput").addEventListener("input",e=>{ e.target.value=e.target.value.replace(/\D/g,"").slice(0,4); });
-$("mdInvite").onclick=()=>copyText(`산호록스에서 같이 놀자! 내 친구 코드는 ${MY_FRIEND_CODE} 이야.`);
-
-// Socket.IO 온라인 친구 방: 친구 코드, 초대, 실시간 채팅 및 게임 시작 신호
-(function onlineFriends(){
-  const status=$("onlineStatus"), roomBox=$("onlineRoom"), chat=$("onlineChat"), inviteInput=$("onlineInviteCode");
-  if(!window.io){ status.textContent="● 온라인 서버 파일 필요"; return; }
-  const socket=window.io({ transports:["websocket","polling"] });
-  window.CORALOX_SOCKET=socket; window.CORALOX_ROOM_JOINED=false; window.CORALOX_IS_ROOM_HOST=false;
-  let joined=false;
-  function setStatus(msg,good){ status.textContent=(good?"● ":"● ")+msg; status.style.color=good?"var(--green)":"var(--coral)"; }
-  function addChat(line){ const row=document.createElement("div"); row.style.margin="3px 0"; row.textContent=line; chat.appendChild(row); chat.scrollTop=chat.scrollHeight; }
-  function renderPlayers(players){ const wrap=$("onlinePlayers"); wrap.innerHTML=""; (players||[]).forEach(p=>{ const row=document.createElement("div"); row.className="friend-row"; const avatar=document.createElement("span"); avatar.className="friend-avatar"; avatar.textContent=p.avatar||"🐬"; const label=document.createElement("b"); label.textContent=`${p.name} · ${p.code}`; row.append(avatar,label); wrap.appendChild(row); }); }
-  function showRoom(data){ joined=true; window.CORALOX_ROOM_JOINED=true; window.CORALOX_IS_ROOM_HOST=data.hostId===socket.id; roomBox.hidden=false; $("onlineRoomCode").textContent=data.roomCode; renderPlayers(data.players); addChat("🌊 친구 방에 연결됐어요!"); }
-  socket.on("connect",()=>{ setStatus("온라인 연결됨",true); socket.emit("profile:register",{name:ST.prof.name,avatar:ST.prof.av},res=>{ if(res&&res.ok){ MY_FRIEND_CODE=res.code; renderFriends(); setStatus("온라인 · 내 코드 "+MY_FRIEND_CODE,true); } else setStatus((res&&res.error)||"코드 발급 실패",false); }); });
-  socket.on("disconnect",()=>{ setStatus("연결 끊김 · 재연결 중",false); });
-  socket.on("connect_error",()=>setStatus("서버에 연결할 수 없어요",false));
-  socket.on("friend:incoming",data=>{ const who=data.from||{}; const ok=window.confirm(`${who.name||"바다 친구"}님(${who.code})이 함께 플레이하자고 초대했어요. 수락할까요?`); socket.emit(ok?"friend:accept":"friend:decline",{},res=>{ if(res&&!res.ok) toast(res.error||"초대를 처리하지 못했어요."); }); });
-  socket.on("friend:declined",()=>toast("친구가 초대를 거절했어요."));
-  socket.on("room:joined",showRoom);
-  socket.on("room:players",data=>renderPlayers(data.players));
-  socket.on("room:left",()=>{ joined=false; window.CORALOX_ROOM_JOINED=false; window.CORALOX_IS_ROOM_HOST=false; roomBox.hidden=true; chat.innerHTML=""; toast("친구 방에서 나왔어요."); });
-  socket.on("room:chat",data=>addChat(`${data.avatar||"🐬"} ${data.name}: ${data.message}`));
-  socket.on("room:launch",data=>{ addChat(`🎮 ${data.by}님이 함께 시작했어요.`); if(data.socketId!==socket.id && data.gameId && typeof window.launchGame==="function") window.launchGame(data.gameId); });
-  $("onlineInviteBtn").onclick=()=>{ const code=inviteInput.value.trim(); if(!/^\d{4}$/.test(code)){ toast("온라인 친구 코드는 숫자 4자리예요."); return; } socket.emit("friend:invite",{code},res=>{ toast(res&&res.ok?(res.message||"초대를 보냈어요!"):(res&&res.error||"초대를 보내지 못했어요.")); }); };
-  inviteInput.addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,4));
-  $("onlineLeaveBtn").onclick=()=>socket.emit("room:leave");
-  $("onlineLaunchBtn").onclick=()=>{ if(!joined) return toast("먼저 친구 방에 들어가 주세요."); const gameId=$("onlineGameSelect").value; socket.emit("room:launch",{gameId}); if(typeof window.launchGame==="function") window.launchGame(gameId); };
-  function sendChat(){ const input=$("onlineChatInput"), message=input.value.trim(); if(!message) return; if(!joined) return toast("먼저 친구 방에 들어가 주세요."); socket.emit("room:chat",{message}); input.value=""; }
-  $("onlineChatSend").onclick=sendChat;
-  $("onlineChatInput").addEventListener("keydown",e=>{ if(e.key==="Enter") sendChat(); });
-})();
-
-function isTyping(){ const el = document.activeElement; return el && (el.tagName==="INPUT" || el.tagName==="TEXTAREA"); }
-
-syncUI(); renderHome(); renderFriends();
-
-/* =========================================================
-   1. g14 산호 브롤스타즈 (3:3 보석 쟁탈전 & 솔로 쇼다운)
-   ========================================================= */
-(function(){
-  const W=520, H=358, cv=$("g14-c"), ctx=cv.getContext("2d"), dpr=Math.min(devicePixelRatio||1,2);
-  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-
-  const BRS = [
-    { id:0, e:"🐢", n:"거북 쉘리", hp:3600, sp:135, dmg:360, cnt:5, spr:.45, rng:125, rld:1.2, u:"해일 산탄포" },
-    { id:1, e:"🦈", n:"상어 콜트", hp:2900, sp:148, dmg:290, cnt:4, spr:.06, rng:230, rld:1.1, u:"어뢰 10연사" },
-    { id:2, e:"🐙", n:"문어 니타", hp:3900, sp:138, dmg:780, cnt:1, spr:0, rng:165, rld:1.0, u:"대왕문어 소환" },
-    { id:3, e:"🪼", n:"해파리 포코", hp:3800, sp:140, dmg:660, cnt:3, spr:.55, rng:155, rld:1.25, u:"치유의 파동" },
-    { id:4, e:"🐋", n:"고래 엘프리모", hp:5200, sp:145, dmg:460, cnt:3, spr:.22, rng:82, rld:.85, u:"대해일 도약" }
-  ];
-  const ROCKS = [{x:135,y:105,w:42,h:42},{x:343,y:105,w:42,h:42},{x:135,y:210,w:42,h:42},{x:343,y:210,w:42,h:42}];
-  const BUSH = [{x:50,y:140,w:56,h:78},{x:414,y:140,w:56,h:78},{x:225,y:45,w:70,h:38},{x:225,y:275,w:70,h:38}];
-
-  let bi=0, mode=0, run=false, raf=0, last=0, fighters=[], shots=[], gems=[], gT=2.5, cd=15, cdTm=-1, gas=0, keys={}, joy={dx:0,dy:0,on:false}, aim={x:W/2,y:H/2};
-  let pvp=false, pvpHost=false, remoteInput={dx:0,dy:0}, netLast=0, remoteAttackAt=0, remoteUltAt=0, pvpFinished=false;
-  const net=()=>window.CORALOX_SOCKET;
-  function localFighter(){ return fighters[pvp&&!pvpHost?1:0]||fighters[0]; }
-  function emitInput(extra={}){ const s=net(); if(pvp&&!pvpHost&&s&&s.connected) s.emit("room:brawl:input",{dx:joy.dx,dy:joy.dy,...extra}); }
-  function sendState(done=false,win=false){ const s=net(); if(!pvp||!pvpHost||!s||!s.connected)return; const now=performance.now(); if(!done&&now-netLast<45)return; netLast=now; s.emit("room:brawl:state",{mode,bi,fighters:fighters.map(f=>({tm:f.tm,b:f.b.id,x:f.x,y:f.y,hp:f.hp,max:f.max,am:f.am,ult:f.ult,cd:f.cd,gems:f.gems,pl:f.pl,dead:f.dead,rt:f.rt,ang:f.ang})),shots:shots.map(q=>({tm:q.tm,x:q.x,y:q.y,vx:q.vx,vy:q.vy,d:q.d,l:q.l,c:q.c,r:q.r})),gems,gT,cd,cdTm,gas,done,win}); }
-  if(net()) { net().on("room:brawl:input",data=>{ if(!pvp||!pvpHost||!data)return; remoteInput={dx:Math.max(-1,Math.min(1,Number(data.dx)||0)),dy:Math.max(-1,Math.min(1,Number(data.dy)||0))}; if(data.attack) fire(fighters[1],false,Number(data.ang)||0); if(data.ult) fire(fighters[1],true,Number(data.ang)||0); }); net().on("room:brawl:state",data=>{ if(!pvp||pvpHost||!data)return; mode=data.mode; bi=data.bi; fighters=(data.fighters||[]).map(f=>({...f,b:BRS[f.b]||BRS[0]})); shots=data.shots||[]; gems=data.gems||[]; gT=data.gT; cd=data.cd; cdTm=data.cdTm; gas=data.gas; draw(); hud(); if(data.done&&!pvpFinished){ pvpFinished=true; run=false; cancelAnimationFrame(raf); ov(!data.win?"🏆 브롤 승리!":"😢 패배",!data.win?"친구와의 대결에서 승리했어요!":"다음 대결에서 다시 도전해요!",[["다시 플레이",start],["브롤러/모드 선택",showSel,"cta alt"]]); } }); }
-
-  function ov(ti,tx,bs,showB){
-    $("g14-ot").textContent=ti; $("g14-op").textContent=tx;
-    const br=$("g14-br"); br.innerHTML="";
-    if(showB) BRS.forEach((b,i)=>{ const bt=document.createElement("button"); bt.className="pill"+(i===bi?" on":""); bt.textContent=`${b.e} ${b.n}`; bt.onclick=()=>{ bi=i; showSel(); }; br.appendChild(bt); });
-    const ob=$("g14-ob"); ob.innerHTML="";
-    bs.forEach(([l,f,c])=>{ const bt=document.createElement("button"); bt.textContent=l; bt.className=c||"cta"; bt.onclick=f; ob.appendChild(bt); });
-    $("g14-ov").hidden=false;
-  }
-  function mkF(tm,b,x,y,pl){ return {tm,b,x,y,hp:b.hp,max:b.hp,am:3,ult:0,cd:0,gems:0,pl,dead:0,rt:0,ang:tm?Math.PI:0}; }
-  function inRock(x,y,r){ return ROCKS.some(k=>x+r>k.x&&x-r<k.x+k.w&&y+r>k.y&&y-r<k.y+k.h); }
-  function inBush(x,y){ return BUSH.some(k=>x>k.x&&x<k.x+k.w&&y>k.y&&y<k.y+k.h); }
-
-  function init(){
-    shots=[]; gems=[]; gT=2; cd=15; cdTm=-1; gas=0; pvpFinished=false;
-    pvp=!!(window.CORALOX_ROOM_JOINED && net() && net().connected && mode===1); pvpHost=!!window.CORALOX_IS_ROOM_HOST; remoteInput={dx:0,dy:0};
-    const p=mkF(0,BRS[bi],70,H/2,true);
-    if(pvp){ const q=mkF(1,BRS[bi],W-70,H/2,true); q.netSlot=1; fighters=[p,q]; hud(); draw(); sendState(); return; }
-    if(mode===0){
-      fighters=[p, mkF(0,BRS[(bi+1)%5],80,80,false), mkF(0,BRS[(bi+2)%5],80,H-80,false),
-        mkF(1,BRS[(bi+3)%5],W-70,H/2,false), mkF(1,BRS[(bi+4)%5],W-80,80,false), mkF(1,BRS[(bi+1)%5],W-80,H-80,false)];
-    } else {
-      fighters=[p, mkF(1,BRS[1],W-70,70,false), mkF(2,BRS[2],W-70,H-70,false), mkF(3,BRS[3],W/2,50,false), mkF(4,BRS[4],W/2,H-50,false), mkF(5,BRS[0],70,70,false)];
-    }
-    hud(); draw();
-  }
-  function fire(f, isUlt, ang){
-    if(f.dead) return;
-    if(isUlt){
-      if(f.ult<100) return; f.ult=0; beep(240,.22,"sawtooth",.14,700);
-      if(f.b.id===3){ fighters.forEach(o=>{ if(o.tm===f.tm&&!o.dead) o.hp=Math.min(o.max,o.hp+1500); }); return; }
-      if(f.b.id===4){ f.x=Math.max(25,Math.min(W-25,f.x+Math.cos(ang)*110)); f.y=Math.max(25,Math.min(H-25,f.y+Math.sin(ang)*110)); fighters.forEach(o=>{ if(o.tm!==f.tm&&!o.dead&&Math.hypot(o.x-f.x,o.y-f.y)<80) o.hp-=1200; }); return; }
-      const n=f.b.id===1?9:7;
-      for(let i=0;i<n;i++){ const a=ang+(i-(n-1)/2)*0.12; shots.push({tm:f.tm,o:f,x:f.x,y:f.y,vx:Math.cos(a)*340,vy:Math.sin(a)*340,d:f.b.dmg*1.4,l:.75,c:"#ffd98e",r:7}); }
-      return;
-    }
-    if(f.am<1||f.cd>0) return;
-    f.am--; f.cd=0.28; if(f.pl) beep(460,.06,"triangle",.1,220);
-    for(let i=0;i<f.b.cnt;i++){
-      const a=ang+(f.b.cnt>1?(i/(f.b.cnt-1)-.5)*f.b.spr:0);
-      shots.push({tm:f.tm,o:f,x:f.x,y:f.y,vx:Math.cos(a)*310,vy:Math.sin(a)*310,d:f.b.dmg,l:f.b.rng/310,c:f.tm===0?"#38bdf8":"#ff5da2",r:5});
-    }
-  }
-  function hud(){
-    const me=localFighter(); if(!me) return;
-    $("g14-hp").textContent=Math.max(0,Math.ceil(me.hp));
-    $("g14-up").textContent=Math.floor(me.ult);
-    $("g14-ult").style.opacity=me.ult>=100?"1":".5";
-    if(mode===0){
-      const g0=fighters.filter(f=>f.tm===0).reduce((s,f)=>s+f.gems,0), g1=fighters.filter(f=>f.tm===1).reduce((s,f)=>s+f.gems,0);
-      $("g14-m1").innerHTML=`💎 우리 <b id="g14-g0">${g0}</b> : <b id="g14-g1">${g1}</b> 적`;
-      $("g14-cdw").hidden=cdTm<0; if(cdTm>=0) $("g14-cd").textContent=Math.ceil(cd);
-    } else {
-      const alive=fighters.filter(f=>!f.dead).length;
-      $("g14-m1").innerHTML=`☠️ 남은 생존자 <b>${alive}</b>명`; $("g14-cdw").hidden=true;
-    }
-  }
-  function update(dt){
-    if(mode===0){
-      gT-=dt; if(gT<=0&&gems.length<8){ gT=3.2; gems.push({x:W/2+(Math.random()-.5)*40,y:H/2+(Math.random()-.5)*40}); }
-    } else gas=Math.min(130,gas+6*dt);
-
-    fighters.forEach(f=>{
-      if(f.dead){ if(mode===0){ f.rt-=dt; if(f.rt<=0){ f.dead=0; f.hp=f.max; f.x=f.tm===0?60:W-60; f.y=H/2; } } return; }
-      f.am=Math.min(3,f.am+dt/f.b.rld); f.cd=Math.max(0,f.cd-dt);
-      let vx=0, vy=0;
-      if(f.pl){
-        if(pvp&&f.netSlot===1){ vx=remoteInput.dx; vy=remoteInput.dy; }
-        else { vx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.dx; vy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.dy; }
-      } else {
-        const tg=fighters.filter(o=>o.tm!==f.tm&&!o.dead&&(!inBush(o.x,o.y)||Math.hypot(o.x-f.x,o.y-f.y)<65)).sort((a,b)=>Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y))[0];
-        if(mode===0&&gems.length&&Math.random()<.7){ const g=gems[0], d=Math.hypot(g.x-f.x,g.y-f.y)||1; vx=(g.x-f.x)/d; vy=(g.y-f.y)/d; }
-        else if(tg){ const d=Math.hypot(tg.x-f.x,tg.y-f.y)||1; f.ang=Math.atan2(tg.y-f.y,tg.x-f.x); if(d>f.b.rng*.75){ vx=(tg.x-f.x)/d; vy=(tg.y-f.y)/d; } if(d<f.b.rng&&f.am>=1&&Math.random()<.08) fire(f,f.ult>=100,f.ang); }
+      function registerProfile() {
+        const name = (el.myNameInput.value || '').trim() || '바다 친구';
+        socket.emit('profile:register', { name, avatar: '🐢' }, res => {
+          if (res && res.ok) {
+            state.myCode = res.code;
+            el.myCode.textContent = res.code;
+          }
+        });
       }
-      const len=Math.hypot(vx,vy); if(len>1){ vx/=len; vy/=len; }
-      const nx=Math.max(18,Math.min(W-18,f.x+vx*f.b.sp*dt)), ny=Math.max(18,Math.min(H-18,f.y+vy*f.b.sp*dt));
-      if(!inRock(nx,f.y,13)) f.x=nx; if(!inRock(f.x,ny,13)) f.y=ny;
-      if(mode===1&&(f.x<gas||f.x>W-gas||f.y<gas||f.y>H-gas)) f.hp-=420*dt;
-      if(mode===0) gems=gems.filter(g=>{ if(Math.hypot(g.x-f.x,g.y-f.y)<22){ f.gems++; return false; } return true; });
-    });
 
-    shots=shots.filter(s=>{
-      s.x+=s.vx*dt; s.y+=s.vy*dt; s.l-=dt;
-      if(s.l<=0||inRock(s.x,s.y,3)) return false;
-      for(const f of fighters){
-        if(f.tm!==s.tm&&!f.dead&&Math.hypot(f.x-s.x,f.y-s.y)<17){
-          f.hp-=s.d; s.o.ult=Math.min(100,s.o.ult+18);
-          if(f.hp<=0){ f.dead=1; f.rt=3.5; for(let k=0;k<f.gems;k++) gems.push({x:f.x+(Math.random()-.5)*24,y:f.y+(Math.random()-.5)*24}); f.gems=0; }
-          return false;
+      function renderParty() {
+        if (!state.roomCode) {
+          el.partySummary.textContent = '아직 파티 방에 있지 않습니다. 친구 코드를 입력해 초대해 보세요.';
+          el.partyMembers.innerHTML = '';
+          el.leavePartyBtn.hidden = true;
+          return;
         }
+        const isHost = state.hostId === socket.id;
+        el.partySummary.textContent = `파티 방 코드: ${state.roomCode} (${isHost ? '내가 방장 — 게임을 선택하면 같이 시작합니다' : '방장이 게임을 시작하기를 기다리는 중'})`;
+        el.partyMembers.innerHTML = state.players
+          .map(p => `<span class="member-chip">${p.avatar || '🐢'} ${p.name} (${p.code})</span>`)
+          .join('');
+        el.leavePartyBtn.hidden = false;
       }
-      return true;
-    });
 
-    if(mode===0){
-      const g0=fighters.filter(f=>f.tm===0).reduce((s,f)=>s+f.gems,0), g1=fighters.filter(f=>f.tm===1).reduce((s,f)=>s+f.gems,0);
-      if(g0>=10&&g0>g1){ if(cdTm!==0){ cdTm=0; cd=15; } cd-=dt; }
-      else if(g1>=10&&g1>g0){ if(cdTm!==1){ cdTm=1; cd=15; } cd-=dt; }
-      else cdTm=-1;
-      if(cdTm>=0&&cd<=0) endGame(cdTm===0);
-    } else {
-      const alive=fighters.filter(f=>!f.dead);
-      if(pvp){ if(fighters[0].dead) endGame(false); else if(fighters[1].dead) endGame(true); }
-      else { if(fighters[0].dead) endGame(false); else if(alive.length<=1) endGame(true); }
-    }
-    hud(); if(pvp&&pvpHost) sendState();
-  }
-  function endGame(win){
-    run=false; cancelAnimationFrame(raf); draw(); if(pvp&&pvpHost) sendState(true,win); window.logPlay("g14",win);
-    ov(win?"🏆 브롤 승리!":"😢 패배",win?"멋진 플레이로 바다 아레나를 제패했어요!":"다른 브롤러로 다시 도전해 보세요!",[["다시 플레이",start],["브롤러/모드 선택",showSel,"cta alt"]]);
-  }
-  function draw(){
-    ctx.fillStyle="#11698e"; ctx.fillRect(0,0,W,H);
-    ctx.fillStyle="#15803d"; BUSH.forEach(b=>ctx.fillRect(b.x,b.y,b.w,b.h));
-    ctx.fillStyle="#475569"; ROCKS.forEach(k=>{ ctx.fillRect(k.x,k.y,k.w,k.h); ctx.strokeStyle="#94a3b8"; ctx.strokeRect(k.x,k.y,k.w,k.h); });
-    if(mode===1&&gas>0){ ctx.fillStyle="rgba(132,204,22,.35)"; ctx.fillRect(0,0,W,gas); ctx.fillRect(0,H-gas,W,gas); ctx.fillRect(0,gas,gas,H-gas*2); ctx.fillRect(W-gas,gas,gas,H-gas*2); }
-    ctx.textAlign="center"; ctx.textBaseline="middle";
-    gems.forEach(g=>{ ctx.font="18px serif"; ctx.fillText("💎",g.x,g.y); });
-    shots.forEach(s=>{ ctx.fillStyle=s.c; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,7); ctx.fill(); });
-    fighters.forEach(f=>{
-      if(f.dead) return;
-      if(!f.pl&&f.tm!==0&&inBush(f.x,f.y)&&Math.hypot(f.x-fighters[0].x,f.y-fighters[0].y)>70) return;
-      ctx.globalAlpha=inBush(f.x,f.y)?.55:1;
-      if(f.pl&&f.ult>=100){ ctx.strokeStyle="#ffd98e"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(f.x,f.y,20,0,7); ctx.stroke(); }
-      ctx.strokeStyle=f.tm===0?"#38bdf8":"#ff5da2"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(f.x,f.y,15,0,7); ctx.stroke();
-      ctx.font="22px serif"; ctx.fillText(f.b.e,f.x,f.y);
-      ctx.fillStyle="#000"; ctx.fillRect(f.x-16,f.y-24,32,4); ctx.fillStyle=f.tm===0?"#00d68f":"#ff4d6d"; ctx.fillRect(f.x-16,f.y-24,32*Math.max(0,f.hp/f.max),4);
-      if(f.pl){ for(let i=0;i<3;i++){ ctx.fillStyle=i<Math.floor(f.am)?"#f59e0b":"rgba(255,255,255,.3)"; ctx.fillRect(f.x-15+i*11,f.y-19,9,3); } }
-      if(f.gems>0){ ctx.font="11px sans-serif"; ctx.fillStyle="#e879f9"; ctx.fillText("💎"+f.gems,f.x,f.y-31); }
-      ctx.globalAlpha=1;
-    });
-  }
-  function autoAng(){
-    const me=localFighter(), tg=fighters.filter(o=>o!==me&&!o.dead).sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y))[0];
-    return tg ? Math.atan2(tg.y-me.y,tg.x-me.x) : Math.atan2(aim.y-me.y,aim.x-me.x);
-  }
-  function showSel(){
-    run=false; cancelAnimationFrame(raf);
-    ov("💥 산호 브롤스타즈",`선택: ${BRS[bi].e} ${BRS[bi].n} (궁극기: ${BRS[bi].u})\n모드를 골라 바로 시작하세요!`,
-      [["💎 3:3 보석 쟁탈전",()=>{mode=0;start();} ],[window.CORALOX_ROOM_JOINED?"⚔️ 친구 1대1 쇼다운":"☠️ 솔로 쇼다운",()=>{mode=1;start();},"cta alt"]],true);
-    init();
-  }
-  function start(){ init(); keys={}; $("g14-ov").hidden=true; run=true; last=performance.now(); if(pvp&&!pvpHost){ draw(); return; } raf=requestAnimationFrame(loop); }
-  function loop(ts){ if(!run) return; try{ const dt=Math.min(.05,(ts-last)/1000); last=ts; update(dt); if(run){ draw(); raf=requestAnimationFrame(loop); } }catch(e){ run=false; } }
-
-  // 가상 조이스틱
-  const jb=$("g14-joy"), jk=$("g14-knob");
-  const setJ=e=>{ const r=jb.getBoundingClientRect(), dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), d=Math.min(34,Math.hypot(dx,dy)), a=Math.atan2(dy,dx); joy.dx=Math.cos(a)*(d/34); joy.dy=Math.sin(a)*(d/34); if(pvp&&!pvpHost) emitInput(); jk.style.transform=`translate(calc(-50% + ${Math.cos(a)*d}px), calc(-50% + ${Math.sin(a)*d}px))`; };
-  jb.onpointerdown=e=>{ e.preventDefault(); jb.setPointerCapture(e.pointerId); joy.on=true; setJ(e); };
-  jb.onpointermove=e=>{ if(joy.on) setJ(e); };
-  jb.onpointerup=jb.onpointercancel=()=>{ joy.on=false; joy.dx=0; joy.dy=0; if(pvp&&!pvpHost) emitInput(); jk.style.transform="translate(-50%,-50%)"; };
-  $("g14-atk").onpointerdown=e=>{ e.preventDefault(); if(!run)return; if(pvp&&!pvpHost) emitInput({attack:true,ang:autoAng()}); else fire(localFighter(),false,autoAng()); };
-  $("g14-ult").onpointerdown=e=>{ e.preventDefault(); if(!run)return; if(pvp&&!pvpHost) emitInput({ult:true,ang:autoAng()}); else fire(localFighter(),true,autoAng()); };
-  cv.onpointerdown=e=>{ if(!run) return; const r=cv.getBoundingClientRect(); aim={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}; const me=localFighter(), ang=Math.atan2(aim.y-me.y,aim.x-me.x); if(pvp&&!pvpHost) emitInput(e.button===2?{ult:true,ang}:{attack:true,ang}); else fire(me,e.button===2,ang); };
-  cv.oncontextmenu=e=>e.preventDefault();
-  addEventListener("keydown",e=>{ if(activeGame==="g14"&&run&&!isTyping()){ const k=e.key.toLowerCase(); if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k)) e.preventDefault(); keys[k]=true; if(k===" ") fire(fighters[0],true,autoAng()); } });
-  addEventListener("keyup",e=>{ keys[e.key.toLowerCase()]=false; });
-  GAMES.g14={ open:showSel, stop:()=>{ run=false; keys={}; joy.on=false; joy.dx=0; joy.dy=0; cancelAnimationFrame(raf); } };
-})();
-
-/* =========================================================
-   2. g13 산호톰 골드런: 백화 대추격 (SCORE/BEST 선명 표시)
-   ========================================================= */
-(function(){
-  const W=360, H=560, HOR=186, PY=488, cv=$("g13-c"), ctx=cv.getContext("2d"), dpr=Math.min(devicePixelRatio||1,2);
-  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-  const pCv=$("g13-pano"), pCtx=pCv.getContext("2d"); pCv.width=480*dpr; pCv.height=210*dpr; pCtx.setTransform(dpr,0,0,dpr,0,0);
-
-  const REEFS=[{n:"얕은 햇살 산호정원",e:"🪸",h:12,c:[20,45,80]},{n:"무지개 말미잘 언덕",e:"🌺",h:320,c:[30,60,100]},{n:"거북이 쉼터 리프",e:"🐢",h:158,c:[40,80,120]},{n:"해류 진주 동굴",e:"🐚",h:198,c:[50,95,145]},{n:"그레이트 배리어 성전",e:"🏰",h:46,c:[65,120,180]}];
-  let sv={gold:0,bestSc:0,lv:[0,0,0,0,0]};
-  try{ const r=safeStorage.get("coralox_g13_s1"); if(r) sv={...sv,...JSON.parse(r)}; }catch(e){}
-  const save=()=>{ safeStorage.set("coralox_g13_s1",JSON.stringify(sv)); };
-  const mul=()=>+(1+sv.lv.reduce((a,b)=>a+b,0)*0.5).toFixed(1);
-
-  let run=false, raf=0, last=0, t=0, dist=0, sc=0, rg=0, spd=0.58, temp=26, lane=1, lx=1, jy=0, vy=0, slT=0, magT=0, dblT=0, sh=false, obs=[], its=[], spT=0.7, sw=null;
-
-  function ov(ti,tx,bs){ $("g13-ot").textContent=ti; $("g13-op").textContent=tx; const ob=$("g13-ob"); ob.innerHTML=""; bs.forEach(([l,f,c])=>{ const b=document.createElement("button"); b.textContent=l; b.className=c||"cta"; b.onclick=f; ob.appendChild(b); }); $("g13-ov").hidden=false; }
-  function proj(l,z){ const s=0.18+z*0.82, y=HOR+Math.pow(z,1.38)*(PY-HOR), rw=56+Math.pow(z,1.38)*240; return {x:W/2+(l-1)*(rw/3),y,s}; }
-  function init(){ t=0; dist=0; sc=0; rg=0; spd=0.58; temp=26; lane=1; lx=1; jy=0; vy=0; slT=0; magT=0; dblT=0; sh=false; obs=[]; its=[]; spT=0.7; hud(); draw(); }
-  function hud(){
-    const isc=Math.floor(sc); if(isc>sv.bestSc) sv.bestSc=isc;
-    $("g13-sc").textContent=isc.toLocaleString(); $("g13-best").textContent=sv.bestSc.toLocaleString();
-    $("g13-dist").textContent=Math.floor(dist); $("g13-mul").textContent="x"+(dblT>0?mul()*2:mul());
-    $("g13-gold").textContent=rg; $("g13-bank").textContent=sv.gold; $("g13-tp").textContent=temp.toFixed(1);
-    $("g13-tpw").classList.toggle("hot",temp>=28.5);
-    const pw=$("g13-pw"); pw.innerHTML="";
-    if(magT>0) pw.innerHTML+=`<span class="g-mini">🧲 ${magT.toFixed(1)}s</span>`;
-    if(dblT>0) pw.innerHTML+=`<span class="g-mini">⚡ 2x ${dblT.toFixed(1)}s</span>`;
-    if(sh) pw.innerHTML+=`<span class="g-mini">🛡️ 방패</span>`;
-  }
-  function mv(d){ if(run){ lane=Math.max(0,Math.min(2,lane+d)); beep(420,.05,"triangle",.08); } }
-  function jp(){ if(run&&jy<=2){ vy=540; slT=0; beep(360,.1,"sine",.11,680); } }
-  function sl(){ if(run){ if(jy>4) vy=-540; slT=0.62; beep(220,.08,"triangle",.09,120); } }
-  function spawn(){
-    const ln=Math.floor(Math.random()*3), r=Math.random();
-    obs.push({l:ln,z:0,k:r<.3?"low":r<.55?"high":"tall"});
-    const gl=(ln+(Math.random()<.5?1:2))%3;
-    for(let i=0;i<3;i++) its.push({l:gl,z:-i*0.09,k:"gold"});
-    const pr=Math.random(); if(pr<.24) its.push({l:gl,z:-0.32,k:"ice"}); else if(pr<.34) its.push({l:gl,z:-0.32,k:["mag","sh","dbl"][Math.floor(Math.random()*3)]});
-  }
-  function update(dt){
-    t+=dt; spd=Math.min(1.18,0.58+dist/2200);
-    dist+=spd*34*dt; sc+=spd*22*mul()*(dblT>0?2:1)*dt;
-    temp=Math.min(31,temp+(0.22+dist/7000)*dt);
-    lx+=(lane-lx)*Math.min(1,16*dt);
-    if(jy>0||vy>0){ vy-=1550*dt; jy=Math.max(0,jy+vy*dt); if(jy===0) vy=0; }
-    slT=Math.max(0,slT-dt); magT=Math.max(0,magT-dt); dblT=Math.max(0,dblT-dt);
-    spT-=dt; if(spT<=0){ spT=Math.max(0.55,1.08-dist/2800); spawn(); }
-    obs=obs.filter(o=>{
-      o.z+=spd*dt;
-      if(o.z>0.93&&o.z<1.05&&Math.abs(o.l-lx)<0.42){
-        if(!((o.k==="low"&&jy>34)||(o.k==="high"&&slT>0))){
-          if(sh){ sh=false; beep(300,.14,"sawtooth",.12,120); return false; }
-          endRun("장애물에 부딪혔어요!"); return false;
+      function resizeCanvas() {
+        if (!el.canvas) return;
+        const stage = el.canvas.parentElement;
+        if (!stage) return;
+        const maxW = Math.max(320, stage.clientWidth - 24);
+        const maxH = Math.max(220, stage.clientHeight - 24);
+        const ratio = 800 / 480;
+        let w = maxW;
+        let h = Math.round(w / ratio);
+        if (h > maxH) {
+          h = maxH;
+          w = Math.round(h * ratio);
         }
+        el.canvas.style.width = `${w}px`;
+        el.canvas.style.height = `${h}px`;
       }
-      return o.z<1.12;
-    });
-    its=its.filter(it=>{
-      it.z+=spd*dt;
-      if(magT>0&&it.z>0.55&&it.z<1.05) it.l+=(lx-it.l)*Math.min(1,10*dt);
-      if(it.z>0.9&&it.z<1.06&&Math.abs(it.l-lx)<0.48){
-        if(it.k==="gold"){ rg++; sv.gold++; sc+=25*mul()*(dblT>0?2:1); temp=Math.max(25.5,temp-0.08); beep(840,.06,"sine",.09,1120); }
-        else if(it.k==="ice"){ temp=Math.max(25.5,temp-2.0); sc+=60*mul(); beep(620,.14,"sine",.13,980); }
-        else if(it.k==="mag") magT=8; else if(it.k==="sh") sh=true; else if(it.k==="dbl") dblT=8;
-        return false;
+
+      function spawnPearls() {
+        state.pearls = Array.from({ length: 8 }, (_, idx) => ({
+          id: idx,
+          x: 90 + ((idx * 97) % 620),
+          y: 80 + ((idx * 73) % 320)
+        }));
       }
-      return it.z<1.12;
-    });
-    hud();
-    if(temp>=31) endRun("수온이 31.0°C에 도달해 백화되었어요! 🌡️");
-  }
-  function endRun(reason){
-    run=false; cancelAnimationFrame(raf); save(); draw();
-    window.logPlay("g13",sc>=500,{best:Math.floor(sc)});
-    ov("추격 종료!",`${reason}\n점수 ${Math.floor(sc).toLocaleString()} (최고 ${sv.bestSc.toLocaleString()}) · 🪙 +${rg}`,[["🔄 다시 달리기",start],["🪸 산호초 복원소",()=>swTab("reef"),"cta alt"]]);
-  }
-  function draw(){
-    const bl=Math.max(0,Math.min(1,(temp-26.2)/4.6));
-    const g=ctx.createLinearGradient(0,0,0,HOR); g.addColorStop(0,"#38bdf8"); g.addColorStop(1,"#0e7490");
-    ctx.fillStyle=g; ctx.fillRect(0,0,W,HOR); ctx.fillStyle="#073b5c"; ctx.fillRect(0,HOR,W,H-HOR);
-    for(let i=0;i<5;i++){
-      const z=((i*0.2+t*spd*0.6)%1), pL=proj(-0.7,z), pR=proj(2.7,z);
-      ctx.fillStyle=`hsl(${(i*65)%360} ${Math.round(80*(1-bl))}% ${Math.round(52+bl*42)}%)`;
-      ctx.beginPath(); ctx.arc(pL.x,pL.y,18*pL.s,0,7); ctx.arc(pR.x,pR.y,18*pR.s,0,7); ctx.fill();
-    }
-    ctx.fillStyle="rgba(16,130,170,.72)";
-    ctx.beginPath(); ctx.moveTo(W/2-28,HOR); ctx.lineTo(W/2+28,HOR); ctx.lineTo(W/2+155,H); ctx.lineTo(W/2-155,H); ctx.fill();
-    ctx.textAlign="center"; ctx.textBaseline="middle";
-    const vp=proj(1+Math.sin(t*2)*0.5,0.08); ctx.font="26px serif"; ctx.fillText("🦝🔥",vp.x,vp.y-10);
-    [...obs.map(o=>({...o,isO:1})),...its.map(i=>({...i,isO:0}))].sort((a,b)=>a.z-b.z).forEach(e=>{
-      if(e.z<0.02) return; const p=proj(e.l,e.z);
-      if(e.isO){
-        const w=52*p.s, h=e.k==="tall"?58*p.s:28*p.s;
-        ctx.fillStyle=e.k==="high"?"#ec4899":e.k==="tall"?"#78350f":"#f1f5f9";
-        ctx.fillRect(p.x-w/2,p.y-(e.k==="high"?52*p.s:h),w,h);
-        ctx.font=`${Math.round(22*p.s)}px serif`; ctx.fillText(e.k==="low"?"🪨":e.k==="high"?"🕸️":"🛢️",p.x,p.y-(e.k==="high"?38*p.s:h/2));
-      } else {
-        ctx.font=`${Math.round(24*p.s)}px serif`; ctx.fillText(e.k==="gold"?"🪙":e.k==="ice"?"❄️":e.k==="mag"?"🧲":e.k==="sh"?"🛡️":"⚡",p.x,p.y-14*p.s);
+
+      function startGameLoop(gameId) {
+        if (state.animId) cancelAnimationFrame(state.animId);
+        const ctx = el.canvas.getContext('2d');
+        const isHost = !state.roomCode || state.hostId === socket.id;
+
+        state.me = { x: isHost ? 180 : 620, y: 240, hp: 100, score: 0 };
+        state.peer = { x: isHost ? 620 : 180, y: 240, hp: 100, score: 0 };
+        state.bubbles = [];
+        spawnPearls();
+
+        function tick() {
+          const speed = 4.5;
+          let moved = false;
+          if (state.keys.has('ArrowLeft') || state.keys.has('KeyA')) { state.me.x -= speed; moved = true; }
+          if (state.keys.has('ArrowRight') || state.keys.has('KeyD')) { state.me.x += speed; moved = true; }
+          if (state.keys.has('ArrowUp') || state.keys.has('KeyW')) { state.me.y -= speed; moved = true; }
+          if (state.keys.has('ArrowDown') || state.keys.has('KeyS')) { state.me.y += speed; moved = true; }
+
+          state.me.x = Math.max(24, Math.min(el.canvas.width - 24, state.me.x));
+          state.me.y = Math.max(24, Math.min(el.canvas.height - 24, state.me.y));
+
+          // 물방울 발사 (Space)
+          if (gameId === 'coral-brawl' && state.keys.has('Space') && Date.now() - state.lastShot > 320) {
+            state.lastShot = Date.now();
+            const dir = state.peer.x >= state.me.x ? 1 : -1;
+            const bubble = { x: state.me.x + dir * 24, y: state.me.y, vx: dir * 8, owner: 'me' };
+            state.bubbles.push(bubble);
+            if (state.roomCode) {
+              socket.emit('room:sync:state', { type: 'shot', x: bubble.x, y: bubble.y, vx: bubble.vx });
+            }
+          }
+
+          // 진주 수집
+          if (gameId === 'reef-dash') {
+            state.pearls.forEach(p => {
+              if (Math.hypot(state.me.x - p.x, state.me.y - p.y) < 30) {
+                state.me.score += 10;
+                p.x = 70 + Math.floor(Math.random() * 660);
+                p.y = 70 + Math.floor(Math.random() * 340);
+                moved = true;
+              }
+            });
+          }
+
+          if (moved && state.roomCode) {
+            socket.emit('room:sync:state', { type: 'pos', me: state.me });
+          }
+
+          // 물방울 이동 및 판정
+          state.bubbles = state.bubbles.filter(b => {
+            b.x += b.vx;
+            if (b.owner === 'me' && state.players.length > 1 && Math.hypot(b.x - state.peer.x, b.y - state.peer.y) < 26) {
+              state.me.score += 1;
+              return false;
+            }
+            return b.x > 0 && b.x < el.canvas.width;
+          });
+
+          // 배경 렌더링
+          ctx.fillStyle = '#072238';
+          ctx.fillRect(0, 0, el.canvas.width, el.canvas.height);
+
+          if (gameId === 'reef-dash') {
+            state.pearls.forEach(p => {
+              ctx.fillStyle = '#fde047';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          }
+
+          // 내 캐릭터
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(state.me.x, state.me.y, 18, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 파티 친구 캐릭터
+          if (state.players.length > 1) {
+            ctx.fillStyle = '#fb7185';
+            ctx.beginPath();
+            ctx.arc(state.peer.x, state.peer.y, 18, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 물방울
+          ctx.fillStyle = '#bae6fd';
+          state.bubbles.forEach(b => {
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, 7, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 15px sans-serif';
+          const scoreText = state.players.length > 1
+            ? `나: ${state.me.score}점  |  친구: ${state.peer.score}점`
+            : `점수: ${state.me.score}점 (WASD/방향키 이동, Space 발사)`;
+          ctx.fillText(`${GAME_NAMES[gameId] || gameId} · ${scoreText}`, 18, 28);
+
+          state.animId = requestAnimationFrame(tick);
+        }
+        tick();
       }
-    });
-    const pp=proj(lx,1);
-    ctx.save(); ctx.translate(pp.x,pp.y-22-jy); if(slT>0) ctx.scale(1.15,.58);
-    if(sh){ ctx.strokeStyle="#38bdf8"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,0,28,0,7); ctx.stroke(); }
-    ctx.font="38px serif"; ctx.fillText("🐱",0,0); ctx.restore();
-  }
-  function renderReef(){
-    pCtx.fillStyle="#0e7490"; pCtx.fillRect(0,0,480,210); pCtx.fillStyle="#f0d9a0"; pCtx.fillRect(0,174,480,36);
-    pCtx.textAlign="center"; pCtx.textBaseline="middle";
-    const list=$("g13-reef-list"); list.innerHTML="";
-    REEFS.forEach((rf,i)=>{
-      const lv=sv.lv[i], mx=lv>=3, cost=mx?0:rf.c[lv];
-      pCtx.fillStyle=`hsl(${rf.h} ${lv*30}% ${88-lv*12}%)`; pCtx.beginPath(); pCtx.arc(48+i*96,154,22+lv*3,0,7); pCtx.fill();
-      pCtx.font="24px serif"; pCtx.fillText(rf.e,48+i*96,154);
-      const d=document.createElement("div"); d.className="stat-card"; d.style.justifyContent="space-between";
-      d.innerHTML=`<div><b>${rf.e} ${rf.n}</b><div style="font-size:.76rem;color:var(--dim)">Lv.${lv}/3 · 배율 +0.5x</div></div><button class="btn-p">${mx?"MAX":"🪙 "+cost}</button>`;
-      d.querySelector("button").onclick=()=>{ if(mx) return; if(sv.gold<cost) return toast("골드바가 부족해요! 🪙"); sv.gold-=cost; sv.lv[i]++; save(); renderReef(); hud(); window.logPlay("g13",true); };
-      list.appendChild(d);
-    });
-  }
-  function swTab(tb){
-    document.querySelectorAll("#g13-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tb));
-    $("g13-v-run").hidden=tb!=="run"; $("g13-v-reef").hidden=tb!=="reef";
-    if(tb==="reef"){ run=false; cancelAnimationFrame(raf); renderReef(); }
-    else { init(); ov("🐱 산호톰 골드런",`최고 점수 ${sv.bestSc.toLocaleString()} · 현재 배율 x${mul()}`,[["🏃 추격 시작!",start],["🪸 산호초 복원소",()=>swTab("reef"),"cta alt"]]); }
-  }
-  function start(){ init(); $("g13-ov").hidden=true; run=true; last=performance.now(); raf=requestAnimationFrame(loop); }
-  function loop(ts){ if(!run) return; try{ const dt=Math.min(.05,(ts-last)/1000); last=ts; update(dt); if(run){ draw(); raf=requestAnimationFrame(loop); } }catch(e){ run=false; } }
 
-  document.querySelectorAll("#g13-tabs button").forEach(b=>b.onclick=()=>swTab(b.dataset.t));
-  $("g13-lt").onclick=()=>mv(-1); $("g13-rt").onclick=()=>mv(1); $("g13-up").onclick=jp; $("g13-dn").onclick=sl;
-  cv.onpointerdown=e=>{ if(activeGame==="g13"&&run) sw={x:e.clientX,y:e.clientY}; };
-  cv.onpointerup=e=>{ if(!sw||!run) return; const dx=e.clientX-sw.x, dy=e.clientY-sw.y; sw=null; if(Math.hypot(dx,dy)<18) jp(); else if(Math.abs(dx)>Math.abs(dy)) mv(dx>0?1:-1); else if(dy<0) jp(); else sl(); };
-  addEventListener("keydown",e=>{ if(activeGame==="g13"&&run&&!isTyping()){ const k=e.key.toLowerCase(); if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k)) e.preventDefault(); if(e.repeat) return; if(k==="arrowleft"||k==="a") mv(-1); else if(k==="arrowright"||k==="d") mv(1); else if(k==="arrowup"||k==="w"||k===" ") jp(); else if(k==="arrowdown"||k==="s") sl(); } });
-  GAMES.g13={ open:()=>swTab("run"), stop:()=>{ run=false; cancelAnimationFrame(raf); } };
-})();
-
-/* =========================================================
-   3. g12 산호 솔스 아레나 (1,000종 아우라 RNG & 아레나)
-   ========================================================= */
-(function(){
-  const W=480, H=300, rCv=$("g12-c"), rCtx=rCv.getContext("2d"), aCv=$("g12-ac"), aCtx=aCv.getContext("2d"), dpr=Math.min(devicePixelRatio||1,2);
-  [rCv,aCv].forEach(c=>{ c.width=W*dpr; c.height=H*dpr; c.getContext("2d").setTransform(dpr,0,0,dpr,0,0); });
-  const PF=["잔잔한","맑은","푸른","투명한","여린","부드러운","물결치는","거품이는","햇살받은","반짝이는","청록빛","에메랄드","사파이어","아쿠아","라군","해류타는","빙하의","빛나는","화려한","황금빛","무지개","수정같은","루비빛","맹렬한","질주하는","번개치는","폭풍우","소용돌이","격랑의","해일의","성스러운","수호하는","고대의","신비로운","영원의","불멸의","심연의","별빛품은","달빛어린","은하수","성운의","초신성","시공간의","천상의","신화속","황제의","창세의","오메가","인피니티","절대"];
-  const TH=[["물방울","💧","해류탄"],["산호싹","🪸","산호파"],["조개빛","🐚","진주파"],["해초결","🌿","휘감기"],["바다거북","🐢","방패파"],["돌고래","🐬","음파격"],["열대어","🐠","섬광"],["해파리","🪼","전류파"],["문어","🐙","먹물폭"],["백상아리","🦈","이빨격"],["혹등고래","🐋","대해일"],["진주성운","🔮","레이저"],["빙하결정","❄️","절대영도"],["번개해류","⚡","뇌전폭"],["화염산호","🔥","열수구"],["심해용왕","🐉","청룡포"],["별빛고래","🌠","유성우"],["시공와류","🌀","소용돌이"],["은하산호","🌌","초신성"],["산호신","👑","창세빅뱅"]];
-  const TIERS=[["일반","#94a3b8",1,10],["희귀","#38bdf8",11,100],["영웅","#34d399",101,1000],["전설","#fbbf24",1001,10000],["신화","#f472b6",10001,100000],["천상","#c084fc",100001,1000000],["초월","#fb7185",1000001,10000000],["우주","#22d3ee",10000001,100000000],["창세","#fde047",100000001,500000000],["절대초월","#ffffff",500000001,999999999]];
-  const AURAS=[];
-  for(let i=0;i<1000;i++){
-    const th=TH[i%20], odds=i===0?1:i===999?999999999:Math.max(2,Math.min(999999998,Math.round(Math.pow(999999999,Math.pow(i/999,1.02)))));
-    const ti=Math.max(0,TIERS.findIndex(x=>odds>=x[2]&&odds<=x[3])), lp=Math.log10(odds);
-    AURAS.push({id:i,num:i+1,name:i===0?"잔잔한 물방울":i===999?"절대 산호신 · OMNIPOTENT":`${PF[Math.floor(i/20)]} ${th[0]}`,em:i===999?"👑":th[1],odds,ti,tn:TIERS[ti][0],col:TIERS[ti][1],sk:th[2],hp:Math.round(110+lp*45),atk:Math.round(12+lp*9),ult:Math.round(30+lp*22)});
-  }
-  const POTS=[{n:"행운 산호수",m:2,v:30,c:25,d:"2배(30초)"},{n:"진주 비약",m:10,v:20,c:120,d:"10배(20초)"},{n:"별빛 비약",m:100,v:10,c:450,d:"100배(10회)"},{n:"창세 비약",m:1000,v:3,c:1500,d:"1000배(3회)"}];
-  const GNTS=[{id:0,n:"산호 글러브",m:1.5,r:10,c:40},{id:1,n:"해류 건틀릿",m:3,r:40,c:180},{id:2,n:"심연 크라운",m:8,r:120,c:650},{id:3,n:"창세 오브",m:25,r:300,c:2200}];
-
-  let sv={rolls:0,coins:0,wins:0,eq:0,got:[0],gnt:[]};
-  try{ const r=safeStorage.get("coralox_g12_s1"); if(r) sv={...sv,...JSON.parse(r)}; }catch(e){}
-  const save=()=>{ safeStorage.set("coralox_g12_s1",JSON.stringify(sv)); };
-  let run=false, raf=0, tab="roll", last=0, t=0, auto=false, fast=false, autoT=0, pot={m:1,l:0,t:0}, curA=AURAS[0], aRun=false, keys={}, me={x:90,y:150,hp:110,max:110,cd:0,ucd:0}, en=null, wvs=[], page=0, ownOnly=false;
-
-  const luck=()=>{ let m=1; sv.gnt.forEach(id=>{const g=GNTS.find(x=>x.id===id); if(g&&g.m>m) m=g.m;}); if(pot.l>0) m*=pot.m; if((sv.rolls+1)%10===0) m*=2; return m; };
-  function roll(){
-    const val=Math.min(999999999,(1/Math.max(1e-12,Math.random()))*luck());
-    let lo=0, hi=999, ch=AURAS[0];
-    while(lo<=hi){ const mid=(lo+hi)>>1; if(AURAS[mid].odds<=val){ ch=AURAS[mid]; lo=mid+1; } else hi=mid-1; }
-    sv.rolls++; if(pot.t===1&&pot.l>0) pot.l--;
-    if(!sv.got.includes(ch.id)) sv.got.push(ch.id);
-    sv.coins+=Math.max(1,Math.round(1+Math.log10(ch.odds)*4));
-    if(ch.odds>AURAS[sv.eq].odds) sv.eq=ch.id;
-    curA=ch; save(); hud(); beep(300+ch.ti*55,.09,"triangle",.1,450+ch.ti*55);
-    if(ch.odds>=10000&&!fast){
-      auto=false; $("g12-cut-t").textContent=`★ ${ch.tn} (#${ch.num}) ★`; $("g12-cut-e").textContent=ch.em;
-      $("g12-cut-n").textContent=ch.name; $("g12-cut-o").textContent=`1 in ${ch.odds.toLocaleString()}`; $("g12-cut").hidden=false;
-      window.logPlay("g12",true,{best:ch.odds});
-    }
-  }
-  function hud(){
-    const eq=AURAS[sv.eq], rem=10-(sv.rolls%10);
-    $("g12-rolls").textContent=sv.rolls; $("g12-luck").textContent=luck().toFixed(1)+"x";
-    $("g12-coins").textContent=sv.coins; $("g12-cnt").textContent=sv.got.length; $("g12-wins").textContent=sv.wins;
-    $("g12-bonus").textContent=rem===1?"🔥 다음 굴림 2배 보너스 행운!":`10회 보너스 행운(2x)까지: ${rem}회 남음`;
-    $("g12-eq-txt").textContent=`장착: ${eq.em} ${eq.name} (#${eq.num} · 1 in ${eq.odds.toLocaleString()})`;
-    $("g12-ult").disabled=me.ucd>0; $("g12-ult").textContent=me.ucd>0?`⏳ ${me.ucd.toFixed(1)}s`:`✨ ${eq.sk}`;
-  }
-  function startArena(){
-    const eq=AURAS[sv.eq], ea=AURAS[Math.min(990,Math.max(0,sv.eq+Math.floor((Math.random()-.4)*160)))];
-    me={x:90,y:150,hp:eq.hp,max:eq.hp,cd:0,ucd:0}; en={a:ea,x:W-90,y:150,hp:ea.hp,max:ea.hp,cd:1}; wvs=[]; $("g12-aov").hidden=true; aRun=true; hud();
-  }
-  function atk(){ if(!aRun||me.cd>0||!en) return; const eq=AURAS[sv.eq], a=Math.atan2(en.y-me.y,en.x-me.x); me.cd=.36; wvs.push({tm:0,x:me.x,y:me.y,vx:Math.cos(a)*320,vy:Math.sin(a)*320,d:eq.atk,c:eq.col,r:9,l:1.4}); }
-  function ult(){ if(!aRun||me.ucd>0||!en) return; const eq=AURAS[sv.eq]; me.ucd=5; wvs.push({tm:0,x:me.x,y:me.y,vx:0,vy:0,d:eq.ult,c:eq.col,r:180,ring:1,l:.45}); }
-  function renderCraft(){
-    const pb=$("g12-pot-list"); pb.innerHTML="";
-    POTS.forEach((p,i)=>{ const d=document.createElement("div"); d.className="box"; d.style.margin="0"; d.innerHTML=`<div style="font-weight:800;color:var(--sand)">🧪 ${p.n}</div><div style="font-size:.75rem;color:var(--dim);margin-bottom:6px">${p.d}</div><button class="btn-p" style="width:100%">💎 ${p.c}</button>`; d.querySelector("button").onclick=()=>{ if(sv.coins<p.c) return toast("💎 부족!"); sv.coins-=p.c; pot={m:p.m,l:p.v,t:i>=2?1:0}; save(); hud(); toast(`🧪 ${p.n} 적용!`); }; pb.appendChild(d); });
-    const gb=$("g12-gnt-list"); gb.innerHTML="";
-    GNTS.forEach(g=>{ const own=sv.gnt.includes(g.id), d=document.createElement("div"); d.className="stat-card"; d.style.justifyContent="space-between"; d.innerHTML=`<div><b>🧤 ${g.n} (영구 ${g.m}x)</b><div style="font-size:.75rem;color:var(--dim)">굴림 ${g.r}회 + 💎${g.c}</div></div><button class="btn-p">${own?"제작됨":"제작"}</button>`; d.querySelector("button").onclick=()=>{ if(own) return; if(sv.rolls<g.r||sv.coins<g.c) return toast("조건 부족!"); sv.coins-=g.c; sv.gnt.push(g.id); save(); hud(); renderCraft(); }; gb.appendChild(d); });
-  }
-  function renderDex(){
-    const q=$("g12-q").value.trim().toLowerCase().replace(/^#/,"");
-    const arr=AURAS.filter(a=>(!ownOnly||sv.got.includes(a.id))&&(!q||a.name.toLowerCase().includes(q)||String(a.num)===q));
-    const tp=Math.max(1,Math.ceil(arr.length/40)); if(page>=tp) page=tp-1;
-    const box=$("g12-dex-list"); box.innerHTML="";
-    arr.slice(page*40,(page+1)*40).forEach(a=>{
-      const f=sv.got.includes(a.id), eq=sv.eq===a.id, b=document.createElement("button");
-      b.className="g12-card"+(eq?" eq":"")+(f?"":" locked");
-      b.innerHTML=`<div style="font-size:.7rem">#${a.num} · <span style="color:${a.col}">${a.tn}</span></div><div style="font-weight:800;font-size:.86rem;color:${f?a.col:'var(--dim)'}">${f?a.em+" "+a.name:"❓ 미발견"}</div><div style="font-size:.7rem;color:var(--sand)">1 in ${a.odds.toLocaleString()}</div>`;
-      if(f) b.onclick=()=>{ sv.eq=a.id; save(); hud(); renderDex(); };
-      box.appendChild(b);
-    });
-    $("g12-pg").textContent=`${page+1} / ${tp}`; $("g12-prev").disabled=page<=0; $("g12-next").disabled=page>=tp-1;
-  }
-  function update(dt){
-    t+=dt; if(pot.t===0&&pot.l>0) pot.l=Math.max(0,pot.l-dt);
-    if(auto&&tab==="roll"){ autoT-=dt; if(autoT<=0){ autoT=fast?.22:.65; roll(); } }
-    if(tab==="arena"&&aRun&&en){
-      me.cd=Math.max(0,me.cd-dt); me.ucd=Math.max(0,me.ucd-dt);
-      const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0), ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
-      me.x=Math.max(28,Math.min(W-28,me.x+kx*165*dt)); me.y=Math.max(32,Math.min(H-28,me.y+ky*165*dt));
-      const dx=me.x-en.x, dy=me.y-en.y, d=Math.hypot(dx,dy)||1;
-      if(d>115){ en.x+=dx/d*75*dt; en.y+=dy/d*75*dt; }
-      en.cd-=dt; if(en.cd<=0){ en.cd=1.2; wvs.push({tm:1,x:en.x,y:en.y,vx:dx/d*220,vy:dy/d*220,d:Math.max(8,Math.round(en.a.atk*.6)),c:en.a.col,r:8,l:1.5}); }
-      wvs=wvs.filter(w=>{ w.l-=dt; if(w.l<=0) return false; if(!w.ring){ w.x+=w.vx*dt; w.y+=w.vy*dt; } if(w.tm===0){ if(w.ring&&w.hit) return true; if(Math.hypot(en.x-w.x,en.y-w.y)<w.r+18){ en.hp-=w.d; if(w.ring) w.hit=1; else return false; } } else if(Math.hypot(me.x-w.x,me.y-w.y)<w.r+16){ me.hp-=w.d; return false; } return true; });
-      if(en.hp<=0||me.hp<=0){ const win=en.hp<=0; aRun=false; if(win){ sv.wins++; sv.coins+=60; save(); window.logPlay("g12",true); } $("g12-aot").textContent=win?"🏆 승리!":"😢 패배"; $("g12-aop").textContent=win?"💎 +60 코인 & 🪸 +100 산호초!":"더 강한 아우라를 뽑아보세요!"; const ob=$("g12-aob"); ob.innerHTML=""; const bt=document.createElement("button"); bt.className="cta"; bt.textContent="다음 결투"; bt.onclick=startArena; ob.appendChild(bt); $("g12-aov").hidden=false; }
-      hud();
-    }
-  }
-  function drawA(ctx,x,y,a,sc){ ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc); ctx.strokeStyle=a.col; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(0,0,28+Math.sin(t*4)*3,t*2,t*2+4.5); ctx.stroke(); ctx.font="32px serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(a.em,0,0); ctx.restore(); }
-  function draw(){
-    if(tab==="roll"){ rCtx.fillStyle="#071329"; rCtx.fillRect(0,0,W,H); drawA(rCtx,W/2,H/2-12,curA,1.35); rCtx.textAlign="center"; rCtx.font="bold 18px sans-serif"; rCtx.fillStyle=curA.col; rCtx.fillText(curA.name,W/2,H-42); rCtx.font="bold 14px sans-serif"; rCtx.fillStyle="#ffd98e"; rCtx.fillText(`1 in ${curA.odds.toLocaleString()}`,W/2,H-18); }
-    else if(tab==="arena"){ aCtx.fillStyle="#071329"; aCtx.fillRect(0,0,W,H); wvs.forEach(w=>{ aCtx.strokeStyle=w.c; aCtx.fillStyle=w.c; aCtx.beginPath(); aCtx.arc(w.x,w.y,w.ring?w.r*(1-w.l):w.r,0,7); w.ring?aCtx.stroke():aCtx.fill(); }); drawA(aCtx,me.x,me.y,AURAS[sv.eq],.85); aCtx.fillStyle="#00f5d4"; aCtx.fillRect(me.x-22,me.y+24,44*Math.max(0,me.hp/me.max),5); if(en){ drawA(aCtx,en.x,en.y,en.a,.85); aCtx.fillStyle="#ff5da2"; aCtx.fillRect(en.x-22,en.y+24,44*Math.max(0,en.hp/en.max),5); } }
-  }
-  function loop(ts){ if(!run) return; try{ const dt=Math.min(.05,(ts-last)/1000); last=ts; update(dt); draw(); raf=requestAnimationFrame(loop); }catch(e){ run=false; } }
-
-  document.querySelectorAll("#g12-tabs button").forEach(b=>b.onclick=()=>{ tab=b.dataset.t; document.querySelectorAll("#g12-tabs button").forEach(x=>x.classList.toggle("on",x===b)); ["roll","arena","craft","dex"].forEach(v=>$("g12-v-"+v).hidden=v!==tab); if(tab==="arena"&&!aRun) startArena(); else if(tab==="craft") renderCraft(); else if(tab==="dex") renderDex(); });
-  $("g12-roll").onclick=roll; $("g12-auto").onclick=()=>{ auto=!auto; $("g12-auto").style.borderColor=auto?"var(--cyan)":"var(--bd)"; if(auto) roll(); };
-  $("g12-fast").onclick=()=>{ fast=!fast; $("g12-fast").style.borderColor=fast?"var(--sand)":"var(--bd)"; };
-  $("g12-cut-ok").onclick=()=>$("g12-cut").hidden=true; $("g12-atk").onclick=atk; $("g12-ult").onclick=ult;
-  $("g12-q").addEventListener("input",()=>{ page=0; renderDex(); }); $("g12-own").onclick=()=>{ ownOnly=!ownOnly; page=0; renderDex(); };
-  $("g12-prev").onclick=()=>{ if(page>0){ page--; renderDex(); } }; $("g12-next").onclick=()=>{ page++; renderDex(); };
-  [["g12-up","w"],["g12-dn","s"],["g12-lt","a"],["g12-rt","d"]].forEach(([id,k])=>{ const b=$(id); b.onpointerdown=e=>{ e.preventDefault(); keys[k]=true; }; b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{ keys[k]=false; }; });
-  addEventListener("keydown",e=>{ if(activeGame==="g12"&&run&&!isTyping()){ const k=e.key.toLowerCase(); if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k)) e.preventDefault(); keys[k]=true; if(k===" "&&tab==="roll"&&!e.repeat) roll(); else if(k==="j"&&tab==="arena") atk(); else if(k==="k"&&tab==="arena") ult(); } });
-  addEventListener("keyup",e=>{ keys[e.key.toLowerCase()]=false; });
-  GAMES.g12={ open:()=>{ curA=AURAS[sv.eq]; hud(); run=true; last=performance.now(); raf=requestAnimationFrame(loop); }, stop:()=>{ run=false; aRun=false; auto=false; keys={}; cancelAnimationFrame(raf); } };
-})();
-
-/* =========================================================
-   4. g11 산호 라이벌: 백화 수호전 (1인칭 3D FPS)
-   ========================================================= */
-(function(){
-  const W=480, H=300, cv=$("g11-c"), ctx=cv.getContext("2d"), dpr=Math.min(devicePixelRatio||1,2);
-  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-  const MAP=[[1,1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,0,1],[1,0,2,0,0,0,0,2,0,1],[1,0,0,0,2,2,0,0,0,1],[1,0,0,0,0,0,0,0,0,1],[1,0,0,0,0,0,0,0,0,1],[1,0,0,0,2,2,0,0,0,1],[1,0,2,0,0,0,0,2,0,1],[1,0,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1]];
-  const RVS=[{n:"열파 스파크",e:"🌡️",hp:110,sp:1.6,iv:1.4,d:9,hr:.22},{n:"폭염 침입자",e:"🔥",hp:150,sp:2,iv:1.15,d:12,hr:.3},{n:"슈퍼 엘니뇨",e:"☀️",hp:200,sp:2.4,iv:.95,d:15,hr:.38}];
-  const PR=[{ic:"❄️",n:"냉각 소총",d:15,rt:.16,m:30,c:.2,p:1},{ic:"🧊",n:"빙하 저격",d:48,rt:.8,m:6,c:.55,p:1},{ic:"🌊",n:"냉수 산탄",d:10,rt:.6,m:8,c:.12,p:5}];
-  let st=0, pi=0, run=false, raf=0, last=0, mw=0, ew=0, px=2.2, py=8.2, pa=-.8, php=100, ex=7.8, ey=1.8, ehp=110, temp=26, cr=100, slot=0, am=[30,12], fcd=0, gcd=0, dcd=0, dt2=0, ecd=1.2, orbs=[], keys={}, dragX=null;
-  const wall=(x,y)=>{ const mx=Math.floor(x),my=Math.floor(y); return mx<0||mx>=10||my<0||my>=10||MAP[my][mx]>0; };
-
-  function ov(ti,tx,bs,lo){ $("g11-ot").textContent=ti; $("g11-op").textContent=tx; const l=$("g11-lo"); l.innerHTML=""; if(lo) PR.forEach((w,i)=>{ const b=document.createElement("button"); b.className="pill"+(i===pi?" on":""); b.textContent=`${w.ic} ${w.n}`; b.onclick=()=>{ pi=i; showSel(); }; l.appendChild(b); }); const ob=$("g11-ob"); ob.innerHTML=""; bs.forEach(([lb,fn,cl])=>{ const b=document.createElement("button"); b.textContent=lb; b.className=cl||"cta"; b.onclick=fn; ob.appendChild(b); }); $("g11-ov").hidden=false; }
-  function syncSlots(){ $("g11-s0i").textContent=PR[pi].ic; $("g11-s0n").textContent=PR[pi].n; $("g11-s0a").textContent=am[0]; $("g11-s1a").textContent=am[1]; $("g11-s3c").textContent=gcd>0?Math.ceil(gcd)+"s":"준비"; document.querySelectorAll("#g11-slots button").forEach(b=>b.classList.toggle("on",+b.dataset.s===slot)); }
-  function initR(){ const rv=RVS[st]; px=2.2; py=8.2; pa=-.8; php=100; ex=7.8; ey=1.8; ehp=rv.hp; temp=26; cr=100; slot=0; am=[PR[pi].m,12]; fcd=0; gcd=0; dcd=0; dt2=0; ecd=1.2; orbs=[]; hud(); syncSlots(); }
-  function hud(){ $("g11-rd").textContent=`${mw} : ${ew}`; $("g11-hp").textContent=Math.max(0,Math.ceil(php)); $("g11-ehp").textContent=Math.max(0,Math.ceil(ehp)); $("g11-tp").textContent=temp.toFixed(1); $("g11-tpw").classList.toggle("hot",temp>=28); $("g11-cr").textContent=Math.max(0,Math.round(cr)); }
-  function showSel(){ run=false; cancelAnimationFrame(raf); ov("🔫 산호 라이벌",`${st+1}단계 · ${RVS[st].n} (5판 3선승)!`,[...RVS.map((_,i)=>[`${i+1}단계`,()=>{st=i;showSel();},"pill"+(i===st?" on":"")]),["결투 시작!",()=>{mw=0;ew=0;startR();}]],true); initR(); draw(); }
-  function startR(){ initR(); $("g11-ov").hidden=true; run=true; last=performance.now(); raf=requestAnimationFrame(loop); }
-  function fire(){
-    if(!run||fcd>0) return;
-    if(slot===3){ if(gcd>0) return; gcd=8; temp=Math.max(25.5,temp-2); cr=Math.min(100,cr+25); if(Math.hypot(ex-px,ey-py)<6.5) ehp-=40; beep(620,.2,"sine",.15,160); syncSlots(); return; }
-    if(slot===2){ fcd=.38; beep(420,.08,"triangle",.12,180); if(Math.hypot(ex-px,ey-py)<2.2) ehp-=35; return; }
-    const w=slot===0?PR[pi]:{d:18,rt:.25,c:.2,p:1};
-    if(am[slot]<=0){ am[slot]=slot===0?PR[pi].m:12; fcd=.7; syncSlots(); return; }
-    am[slot]--; fcd=w.rt; beep(480,.06,"sawtooth",.1,120);
-    let ang=Math.atan2(ey-py,ex-px)-pa; while(ang>Math.PI) ang-=Math.PI*2; while(ang<-Math.PI) ang+=Math.PI*2;
-    if(Math.abs(ang)<.26){ ehp-=w.d*w.p; temp=Math.max(25.5,temp-w.c); cr=Math.min(100,cr+w.c*4); }
-    syncSlots();
-  }
-  function update(dt){
-    const rv=RVS[st]; fcd=Math.max(0,fcd-dt); gcd=Math.max(0,gcd-dt); dcd=Math.max(0,dcd-dt); dt2=Math.max(0,dt2-dt);
-    if(keys.arrowleft||keys.rl) pa-=2.2*dt; if(keys.arrowright||keys.rr) pa+=2.2*dt;
-    const fw=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0), sr=(keys.d?1:0)-(keys.a?1:0);
-    const sp=(dt2>0?6.5:2.8)*dt, vx=(Math.cos(pa)*fw-Math.sin(pa)*sr)*sp, vy=(Math.sin(pa)*fw+Math.cos(pa)*sr)*sp;
-    if(!wall(px+vx*2,py)) px+=vx; if(!wall(px,py+vy*2)) py+=vy;
-    temp=Math.min(32,temp+rv.hr*dt); if(temp>28) cr=Math.max(0,cr-(temp-27.8)*2.4*dt);
-    const dx=px-ex, dy=py-ey, d=Math.hypot(dx,dy)||1;
-    if(d>3.5){ if(!wall(ex+dx/d*rv.sp*dt,ey)) ex+=dx/d*rv.sp*dt; if(!wall(ex,ey+dy/d*rv.sp*dt)) ey+=dy/d*rv.sp*dt; }
-    ecd-=dt; if(ecd<=0){ ecd=rv.iv; orbs.push({x:ex,y:ey,vx:dx/d*4.5,vy:dy/d*4.5,l:3}); }
-    orbs=orbs.filter(o=>{ o.x+=o.vx*dt; o.y+=o.vy*dt; o.l-=dt; if(wall(o.x,o.y)||o.l<=0) return false; if(Math.hypot(o.x-px,o.y-py)<.45){ php-=rv.d; return false; } return true; });
-    hud(); syncSlots();
-    if(ehp<=0||php<=0||cr<=0){ run=false; const w=ehp<=0; if(w) mw++; else ew++; draw(); if(mw>=3||ew>=3){ window.logPlay("g11",mw>=3); ov(mw>=3?`🏆 승리 (${mw}:${ew})`:`😢 패배 (${mw}:${ew})`,"산호초 백화를 막아냈어요!",[["다시 결투",()=>{mw=0;ew=0;startR();}],["단계 선택",showSel,"cta alt"]]); } else ov(w?`라운드 승리 (${mw}:${ew})`:`라운드 패배 (${mw}:${ew})`,"다음 라운드를 준비하세요!",[["다음 라운드",startR]],true); }
-  }
-  function draw(){
-    const bl=Math.max(0,Math.min(1,(temp-26.5)/4.2));
-    ctx.fillStyle="#0a5a86"; ctx.fillRect(0,0,W,H/2); ctx.fillStyle="#1e5669"; ctx.fillRect(0,H/2,W,H/2);
-    const FOV=Math.PI/3, R=100, SW=W/R, zb=new Float32Array(R);
-    for(let i=0;i<R;i++){
-      const ra=pa-FOV/2+(i/R)*FOV, s=Math.sin(ra), c=Math.cos(ra); let d=0, tp=1;
-      while(d<14){ d+=.05; const mx=Math.floor(px+c*d), my=Math.floor(py+s*d); if(mx<0||mx>=10||my<0||my>=10||MAP[my][mx]>0){ tp=MAP[my]?.[mx]||1; break; } }
-      const p=Math.max(.1,d*Math.cos(ra-pa)); zb[i]=p; const wh=Math.min(H*1.5,H/p);
-      ctx.fillStyle=`hsl(${tp===2?345:192} ${Math.round((tp===2?80:60)*(1-bl*.9))}% ${Math.min(92,Math.round(((tp===2?52:38)+bl*42)*Math.max(.35,1-p/12)))}%)`;
-      ctx.fillRect(i*SW,(H-wh)/2,SW+1,wh);
-    }
-    const spr=(sx,sy,em,sm)=>{ const d=Math.hypot(sx-px,sy-py); if(d<.25) return; let a=Math.atan2(sy-py,sx-px)-pa; while(a>Math.PI) a-=Math.PI*2; while(a<-Math.PI) a+=Math.PI*2; if(Math.abs(a)>FOV*.7) return; const x=(.5+a/FOV)*W, ri=Math.floor(x/SW); if(ri>=0&&ri<R&&d>zb[ri]+.15) return; ctx.font=`${Math.min(150,Math.round(H/d*sm))}px serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(em,x,H/2); };
-    spr(ex,ey,RVS[st].e,.7); orbs.forEach(o=>spr(o.x,o.y,"🔥",.3));
-    ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(W/2-8,H/2); ctx.lineTo(W/2+8,H/2); ctx.moveTo(W/2,H/2-8); ctx.lineTo(W/2,H/2+8); ctx.stroke();
-  }
-  function loop(ts){ if(!run) return; try{ const dt=Math.min(.05,(ts-last)/1000); last=ts; update(dt); if(run){ draw(); raf=requestAnimationFrame(loop); } }catch(e){ run=false; } }
-  document.querySelectorAll("#g11-slots button").forEach(b=>b.onclick=()=>{ slot=+b.dataset.s; syncSlots(); if(slot===3) fire(); });
-  [["g11-up","w"],["g11-dn","s"],["g11-lt","a"],["g11-rt","d"],["g11-rl","rl"],["g11-rr","rr"]].forEach(([id,k])=>{ const b=$(id); b.onpointerdown=e=>{ e.preventDefault(); keys[k]=true; }; b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{ keys[k]=false; }; });
-  $("g11-fire").onpointerdown=e=>{ e.preventDefault(); fire(); }; $("g11-dash").onclick=()=>{ if(run&&dcd<=0){ dcd=2.2; dt2=.2; } };
-  cv.onpointerdown=e=>{ if(activeGame==="g11"&&run) dragX=e.clientX; }; cv.onpointermove=e=>{ if(dragX!==null&&run){ pa+=(e.clientX-dragX)*0.008; dragX=e.clientX; } }; cv.onpointerup=()=>{ dragX=null; };
-  addEventListener("keydown",e=>{ if(activeGame==="g11"&&run&&!isTyping()){ const k=e.key.toLowerCase(); if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k)) e.preventDefault(); keys[k]=true; if(k===" ") fire(); else if(k==="shift"&&dcd<=0){ dcd=2.2; dt2=.2; } else if(k>="1"&&k<="4"){ slot=+k-1; syncSlots(); if(slot===3) fire(); } } });
-  addEventListener("keyup",e=>{ keys[e.key.toLowerCase()]=false; });
-  GAMES.g11={ open:showSel, stop:()=>{ run=false; keys={}; cancelAnimationFrame(raf); } };
-})();
-
-/* =========================================================
-   5. g10 산호 대쉬 (지오메트리 대쉬)
-   ========================================================= */
-(function(){
-  const W=640, H=360, FY=292, CY=44, PX=135, PS=30, cv=$("g10-c"), ctx=cv.getContext("2d"), dpr=Math.min(devicePixelRatio||1,2);
-  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-  const STS=[{n:"얕은 산호 질주",sp:340,bpm:128,c:"#00f5d4"},{n:"해류 링 익스프레스",sp:390,bpm:138,c:"#38bdf8"},{n:"심해 네온 대쉬",sp:440,bpm:148,c:"#ff5da2"}];
-  let si=0, run=false, raf=0, muted=false, last=0, dist=0, att=1, prac=false, cps=[], best=[0,0,0], py=FY, vy=0, rot=0, gr=true, gd=1, hold=false, dtDead=0, bStep=-1, sT=0, course=null;
-
-  function mkC(i){
-    const bl=[], sp=[], pd=[], rg=[], pt=[];
-    for(let x=500;x<4400;x+=320){
-      const r=(x*13+i*7)%5;
-      if(r===0) sp.push({x},{x:x+26}); else if(r===1){ bl.push({x,y:FY-32,w:100,h:32}); sp.push({x:x+140}); }
-      else if(r===2){ pd.push({x}); sp.push({x:x+70},{x:x+96}); } else if(r===3){ rg.push({x:x+30,y:FY-95,u:0}); sp.push({x},{x:x+26},{x:x+52}); }
-      else bl.push({x,y:FY-64,w:90,h:32});
-    }
-    if(i===2) pt.push({x:2100,m:-1,t:0},{x:3200,m:1,t:0});
-    return {len:4600,bl,sp,pd,rg,pt};
-  }
-  function ov(ti,tx,bs){ $("g10-ot").textContent=ti; $("g10-op").textContent=tx; const ob=$("g10-ob"); ob.innerHTML=""; bs.forEach(([l,f,c])=>{ const b=document.createElement("button"); b.textContent=l; b.className=c||"cta"; b.onclick=f; ob.appendChild(b); }); $("g10-ov").hidden=false; }
-  function reset(full){ if(full){ course=mkC(si); att=1; cps=[]; sT=0; bStep=-1; } else { course.rg.forEach(r=>r.u=0); course.pt.forEach(p=>p.t=0); } if(prac&&cps.length&&!full){ const c=cps[cps.length-1]; dist=c.d; py=c.y; gd=c.g; } else { dist=0; py=FY; gd=1; } vy=0; rot=0; gr=true; dtDead=0; hud(); }
-  function hud(){ const pct=course?Math.min(100,Math.floor(dist/course.len*100)):0; $("g10-st").textContent=`${si+1}단계`; $("g10-att").textContent=att; $("g10-pct").textContent=pct; $("g10-best").textContent=best[si]; }
-  function jump(fresh){ if(!run||dtDead>0) return; hold=true; if(gr){ vy=-590*gd; gr=false; if(!muted) beep(380,.09,"sine",.11,680); return; } if(fresh){ const cy=gd===1?py-PS/2:py+PS/2; for(const r of course.rg) if(!r.u&&Math.hypot(r.x-dist,r.y-cy)<46){ r.u=1; vy=-560*gd; if(!muted) beep(560,.1,"triangle",.13,960); break; } } }
-  function showSel(){ run=false; cancelAnimationFrame(raf); ov("🔷 산호 대쉬",`${si+1}단계 · ${STS[si].n}`,[...STS.map((_,i)=>[`${i+1}단계`,()=>{si=i;showSel();},"pill"+(i===si?" on":"")]),["질주 시작!",start]]); reset(true); draw(); }
-  function start(){ reset(true); $("g10-ov").hidden=true; run=true; last=performance.now(); raf=requestAnimationFrame(loop); }
-  function update(dt){
-    const st=STS[si]; sT+=dt; const stp=Math.floor(sT/(30/st.bpm)); if(stp>bStep){ bStep=stp; if(!muted&&stp%2===0) beep(140,.08,"sine",.13,45); }
-    if(dtDead>0){ dtDead-=dt; if(dtDead<=0){ att++; reset(false); } return; }
-    dist+=st.sp*dt; if(prac&&gr&&(!cps.length||dist-cps[cps.length-1].d>=620)) cps.push({d:dist,y:py,g:gd});
-    if(hold&&gr){ vy=-590*gd; gr=false; }
-    const prev=py; vy+=1880*gd*dt; py+=vy*dt; gr=false;
-    if(gd===1&&py>=FY){ py=FY; vy=0; gr=true; } else if(gd===-1&&py<=CY){ py=CY; vy=0; gr=true; }
-    for(const b of course.bl){ const bx=b.x-dist+PX; if(PX+12>bx&&PX-12<bx+b.w){ if(gd===1&&prev<=b.y+10&&py>=b.y&&vy>=0){ py=b.y; vy=0; gr=true; } else if(gd===1&&py>b.y+6&&py-PS<b.y+b.h) dtDead=.3; } }
-    for(const p of course.pd) if(Math.abs(p.x-dist)<22&&Math.abs(py-FY)<18){ vy=-800*gd; gr=false; }
-    for(const p of course.pt) if(!p.t&&Math.abs(p.x-dist)<22){ p.t=1; gd=p.m; py+=gd*PS; vy=100*gd; }
-    const cy=gd===1?py-PS/2:py+PS/2; for(const s of course.sp) if(Math.abs(s.x-dist)<13&&Math.abs(cy-(FY-12))<16) dtDead=.3;
-    rot=gr?Math.round(rot/(Math.PI/2))*(Math.PI/2):rot+6.5*gd*dt;
-    const pct=Math.min(100,Math.floor(dist/course.len*100)); if(!prac&&pct>best[si]) best[si]=pct; hud();
-    if(dist>=course.len){ run=false; if(!prac) best[si]=100; hud(); draw(); window.logPlay("g10",!prac,{best:100}); ov(`${si+1}단계 완주! 100% 🎉`,`${att}번 만에 클리어했어요!`,[["다시하기",start],["단계 선택",showSel,"cta alt"]]); }
-  }
-  function draw(){
-    const st=STS[si]; ctx.fillStyle="#062c49"; ctx.fillRect(0,0,W,H); ctx.fillStyle="#04162a"; ctx.fillRect(0,0,W,CY); ctx.fillRect(0,FY,W,H-FY);
-    ctx.strokeStyle=st.c; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,FY); ctx.lineTo(W,FY); ctx.stroke();
-    if(!course) return;
-    course.bl.forEach(b=>{ const x=b.x-dist+PX; if(x>-120&&x<W+40){ ctx.fillStyle="#0ea5e9"; ctx.fillRect(x,b.y,b.w,b.h); } });
-    course.pd.forEach(p=>{ ctx.fillStyle="#ffd98e"; ctx.fillRect(p.x-dist+PX-14,FY-8,28,8); });
-    course.rg.forEach(r=>{ ctx.strokeStyle="#38bdf8"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(r.x-dist+PX,r.y,15,0,7); ctx.stroke(); });
-    course.pt.forEach(p=>{ ctx.strokeStyle="#c084fc"; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(p.x-dist+PX,H/2,12,90,0,0,7); ctx.stroke(); });
-    course.sp.forEach(s=>{ const x=s.x-dist+PX; if(x>-30&&x<W+30){ ctx.fillStyle="#f472b6"; ctx.beginPath(); ctx.moveTo(x-11,FY); ctx.lineTo(x,FY-24); ctx.lineTo(x+11,FY); ctx.fill(); } });
-    if(dtDead<=0){ ctx.save(); ctx.translate(PX,gd===1?py-PS/2:py+PS/2); ctx.rotate(rot); ctx.fillStyle=st.c; ctx.fillRect(-PS/2,-PS/2,PS,PS); ctx.font="19px serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(ST.prof.av,0,1); ctx.restore(); }
-  }
-  function loop(ts){ if(!run) return; try{ const dt=Math.min(.04,(ts-last)/1000); last=ts; update(dt); if(run){ draw(); raf=requestAnimationFrame(loop); } }catch(e){ run=false; } }
-  const dn=e=>{ if(activeGame==="g10"&&run){ e.preventDefault(); jump(!hold); } }, up=()=>{ hold=false; };
-  cv.onpointerdown=dn; $("g10-jump").onpointerdown=dn; addEventListener("pointerup",up);
-  $("g10-prac").onclick=()=>{ prac=!prac; $("g10-prac").textContent=prac?"🚩 연습 ON":"🚩 연습 OFF"; if(!prac) cps=[]; };
-  $("g10-snd").onclick=()=>{ muted=!muted; $("g10-snd").textContent=muted?"🔇":"🔊"; };
-  addEventListener("keydown",e=>{ if(activeGame==="g10"&&run&&!isTyping()&&(e.code==="Space"||e.key==="ArrowUp"||e.key.toLowerCase()==="w")){ e.preventDefault(); jump(!e.repeat); } });
-  addEventListener("keyup",e=>{ if(e.code==="Space"||e.key==="ArrowUp"||e.key.toLowerCase()==="w") hold=false; });
-  GAMES.g10={ open:showSel, stop:()=>{ run=false; hold=false; cancelAnimationFrame(raf); } };
-})();
-
-/* =========================================================
-   6. g9 산호 펑킨 (FNF 4레인 리듬)
-   ========================================================= */
-(function(){
-  const W=380, H=560, SH=200, HY=504, LW=82, X0=(W-LW*4)/2, cv=$("g9-c"), ctx=cv.getContext("2d"), dpr=Math.min(devicePixelRatio||1,2);
-  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-  const COLS=["#ff5da2","#2ce6ff","#4dff91","#ff884d"], ARR=["◀","▼","▲","▶"];
-  const SONGS=[{n:"얕은 산호 비트",bpm:104,b:"🥤",sp:295,bars:12},{n:"해류 펑크",bpm:122,b:"🛢️",sp:355,bars:16},{n:"쓰레기산 배틀",bpm:142,b:"🗑️",sp:420,bars:20}];
-  let si=0, run=false, raf=0, muted=false, last=0, sT=0, dur=30, ns=[], sc=0, cb=0, hp=50, hit=0, tot=0, lStp=-1, jTxt="", jT=0;
-
-  function ov(ti,tx,bs){ $("g9-ot").textContent=ti; $("g9-op").textContent=tx; const ob=$("g9-ob"); ob.innerHTML=""; bs.forEach(([l,f,c])=>{ const b=document.createElement("button"); b.textContent=l; b.className=c||"cta"; b.onclick=f; ob.appendChild(b); }); $("g9-ov").hidden=false; }
-  function build(){ const s=SONGS[si], bt=60/s.bpm; ns=[]; for(let bar=0;bar<s.bars;bar++){ const pl=(bar%4)>=2; for(let k=0;k<4;k++) ns.push({t:1.5+(bar*4+k)*bt,l:(bar*3+k+si)%4,pl,h:0,m:0,tr:0}); } dur=1.5+s.bars*4*bt+1.2; }
-  function hud(){ $("g9-sc").textContent=sc; $("g9-cb").textContent=cb; $("g9-ac").textContent=tot?Math.round(hit/tot*100):100; }
-  function press(l){
-    if(!run) return; let best=null, bd=99;
-    for(const n of ns) if(n.pl&&!n.h&&!n.m&&n.l===l){ const d=Math.abs(n.t-sT); if(d<=0.18&&d<bd){ bd=d; best=n; } }
-    tot++;
-    if(best){ best.h=1; cb++; hit++; const p=bd<.07; sc+=p?300:180; jTxt=p?"PERFECT!":"GOOD!"; jT=.5; hp=Math.min(100,hp+3); if(!muted) beep(330+l*80,.09,"triangle",.11); }
-    else { cb=0; jTxt="MISS"; jT=.5; hp=Math.max(0,hp-5); if(!muted) beep(120,.09,"sawtooth",.09); }
-    hud();
-  }
-  function showSel(){ run=false; cancelAnimationFrame(raf); ov("🎵 산호 펑킨",`${si+1}곡 · ${SONGS[si].n} (${SONGS[si].bpm} BPM) vs ${SONGS[si].b}`,[...SONGS.map((_,i)=>[`${i+1}곡`,()=>{si=i;showSel();},"pill"+(i===si?" on":"")]),["배틀 시작!",start]]); build(); draw(); }
-  function start(){ build(); sc=0; cb=0; hp=50; hit=0; tot=0; sT=0; lStp=-1; jT=0; hud(); $("g9-ov").hidden=true; run=true; last=performance.now(); raf=requestAnimationFrame(loop); }
-  function update(dt){
-    const s=SONGS[si], bt=60/s.bpm; sT+=dt; jT=Math.max(0,jT-dt);
-    if(sT>=1.5){ const stp=Math.floor((sT-1.5)/(bt*.5)); if(stp>lStp&&sT<dur-1){ lStp=stp; if(!muted&&stp%2===0) beep(130,.08,"sine",.13,45); } }
-    for(const n of ns){ if(!n.pl&&!n.tr&&sT>=n.t){ n.tr=1; if(!muted) beep(220+n.l*40,.09,"sawtooth",.06); } if(n.pl&&!n.h&&!n.m&&sT-n.t>0.17){ n.m=1; cb=0; tot++; jTxt="MISS"; jT=.5; hp=Math.max(0,hp-6); hud(); } }
-    if(hp<=0||sT>=dur){ const w=hp>0; run=false; draw(); window.logPlay("g9",w,{best:sc}); ov(w?"배틀 승리! 🎉":"패배 😢",`점수 ${sc}점 · 정확도 ${tot?Math.round(hit/tot*100):100}%`,[["다시하기",start],["곡 선택",showSel,"cta alt"]]); }
-  }
-  function draw(){
-    const s=SONGS[si]; ctx.fillStyle="#0d1b3e"; ctx.fillRect(0,0,W,SH); ctx.fillStyle="#081124"; ctx.fillRect(0,SH,W,H-SH);
-    ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.font="44px serif"; ctx.fillText(s.b,82,115); ctx.fillText(ST.prof.av,W-82,115);
-    ctx.fillStyle="#ff4d6d"; ctx.fillRect(34,SH-24,W-68,12); ctx.fillStyle="#00d68f"; ctx.fillRect(34+(W-68)*(1-hp/100),SH-24,(W-68)*(hp/100),12);
-    if(jT>0){ ctx.font="bold 20px sans-serif"; ctx.fillStyle=jTxt==="MISS"?"#ff4d6d":"#ffd98e"; ctx.fillText(jTxt,W/2,SH+36); }
-    for(let i=0;i<4;i++){ const cx=X0+i*LW+LW/2; ctx.strokeStyle=COLS[i]; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(cx,HY,22,0,7); ctx.stroke(); ctx.fillStyle="#fff"; ctx.font="bold 16px sans-serif"; ctx.fillText(ARR[i],cx,HY+1); }
-    for(const n of ns){ if(!n.pl||n.h||n.m) continue; const y=HY-(n.t-sT)*s.sp; if(y<SH-15||y>H+20) continue; const cx=X0+n.l*LW+LW/2; ctx.fillStyle=COLS[n.l]; ctx.beginPath(); ctx.arc(cx,y,18,0,7); ctx.fill(); ctx.fillStyle="#fff"; ctx.font="bold 16px sans-serif"; ctx.fillText(ARR[n.l],cx,y+1); }
-  }
-  function loop(ts){ if(!run) return; try{ const dt=Math.min(.05,(ts-last)/1000); last=ts; update(dt); if(run){ draw(); raf=requestAnimationFrame(loop); } }catch(e){ run=false; } }
-  for(let i=0;i<4;i++) $("g9-p"+i).onpointerdown=e=>{ e.preventDefault(); press(i); };
-  $("g9-snd").onclick=()=>{ muted=!muted; $("g9-snd").textContent=muted?"🔇":"🔊"; };
-  const KM={arrowleft:0,d:0,arrowdown:1,f:1,arrowup:2,j:2,arrowright:3,k:3};
-  addEventListener("keydown",e=>{ if(activeGame==="g9"&&run&&!isTyping()){ const l=KM[e.key.toLowerCase()]; if(l!==undefined){ e.preventDefault(); if(!e.repeat) press(l); } } });
-  GAMES.g9={ open:showSel, stop:()=>{ run=false; cancelAnimationFrame(raf); } };
-})();
-
-/* =========================================================
-   7. g8 산호 대전쟁 (냥코대전쟁 스타일)
-   ========================================================= */
-(function(){
-  const W=560, H=300, GY=228, cv=$("g8-c"), ctx=cv.getContext("2d"), dpr=Math.min(devicePixelRatio||1,2);
-  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-  const C={ shrimp:{e:"🦐",c:50,cd:1.2,hp:60,d:6,sp:38,r:20,rt:.9,sz:24}, crab:{e:"🦀",c:100,cd:2.5,hp:170,d:14,sp:32,r:22,rt:1,sz:28}, fish:{e:"🐠",c:150,cd:3,hp:90,d:15,sp:44,r:95,rt:1.2,sz:28}, turtle:{e:"🐢",c:250,cd:6,hp:560,d:18,sp:24,r:26,rt:1.3,sz:34}, shark:{e:"🦈",c:350,cd:8,hp:300,d:62,sp:56,r:28,rt:1.2,sz:34}, whale:{e:"🐋",c:700,cd:22,hp:1500,d:100,sp:20,r:40,rt:1.8,sz:44,sp2:55}, cup:{e:"🥤",hp:70,d:7,sp:36,r:20,rt:.9,sz:26}, bag:{e:"🛍️",hp:55,d:8,sp:40,r:85,rt:1.2,sz:28}, can:{e:"🥫",hp:200,d:14,sp:30,r:22,rt:1,sz:28}, bottle:{e:"🍾",hp:120,d:22,sp:42,r:100,rt:1.4,sz:30}, drum:{e:"🛢️",hp:700,d:30,sp:22,r:28,rt:1.5,sz:36}, dump:{e:"🗑️",hp:1800,d:75,sp:18,r:42,rt:2,sz:48,sp2:60} };
-  const MY=["shrimp","crab","fish","turtle","shark","whale"], MAXM=[0,300,500,800,1200,1800,2600], INC=[0,38,58,82,110,145,185], UP=[0,0,150,350,650,1000,1500];
-  let st=0, run=false, raf=0, last=0, spd=1, t=0, mo=0, wal=1, cds=[], ct=0, us=[], b0, b1, rules=[], boss=0, btns=[], wb, kb, fx=0;
-
-  function ov(ti,tx,bs){ $("g8-ot").textContent=ti; $("g8-op").textContent=tx; const ob=$("g8-ob"); ob.innerHTML=""; bs.forEach(([l,f,c])=>{ const b=document.createElement("button"); b.textContent=l; b.className=c||"cta"; b.onclick=f; ob.appendChild(b); }); $("g8-ov").hidden=false; }
-  function init(){
-    us=[]; mo=0; wal=1; cds=MY.map(()=>0); ct=0; t=0; boss=0; fx=0;
-    b0={tm:0,x:44,hp:1600,max:1600,b:1}; b1={tm:1,x:516,hp:2000+1200*st,max:2000+1200*st,b:1};
-    rules=[{id:"cup",nt:1,iv:Math.max(3.5,7-.6*st)},{id:"bag",nt:18,iv:10},{id:"can",nt:28,iv:13},{id:"bottle",nt:36,iv:15},{id:"drum",nt:50,iv:22}];
-    const tr=$("g8-tray"); tr.innerHTML=""; btns=[];
-    MY.forEach((id,i)=>{ const b=document.createElement("button"); b.innerHTML=`<span class="e">${C[id].e}</span><span>💰${C[id].c}</span><i class="cd"></i>`; b.onclick=()=>buy(i); tr.appendChild(b); btns.push(b); });
-    wb=document.createElement("button"); wb.className="sp"; wb.onclick=()=>{ if(run&&wal<6&&mo>=UP[wal+1]){ mo-=UP[wal+1]; wal++; } }; tr.appendChild(wb);
-    kb=document.createElement("button"); kb.className="sp"; kb.onclick=()=>{ if(run&&ct>=30){ ct=0; fx=.7; us.forEach(u=>{ if(u.tm===1&&u.x<380) dmg(u,170,1); }); } }; tr.appendChild(kb);
-    hud(); draw();
-  }
-  function buy(i){ if(!run) return; const c=C[MY[i]]; if(cds[i]>0||mo<c.c) return; mo-=c.c; cds[i]=c.cd; spawn(0,MY[i]); }
-  function spawn(tm,id){ const c=C[id], m=tm?1+.16*st:1; us.push({tm,c,x:tm?482:78,y:GY+(Math.random()-.5)*16,hp:c.hp*m,max:c.hp*m,d:c.d*m,cd:0,kb:3,ps:0}); }
-  function dmg(o,d,dir){ o.hp-=d; if(o.b) return; const s=Math.ceil(o.hp/(o.max/3)); if(o.hp>0&&s<o.kb){ o.kb=s; o.ps=.32; o.x=Math.max(20,Math.min(W-20,o.x+dir*24)); } }
-  function hud(){
-    $("g8-tm").textContent=Math.floor(t); $("g8-mo").textContent=Math.floor(mo)+"/"+MAXM[wal]; $("g8-b0").textContent=Math.max(0,Math.round(b0.hp/b0.max*100)); $("g8-b1").textContent=Math.max(0,Math.round(b1.hp/b1.max*100));
-    MY.forEach((id,i)=>{ btns[i].classList.toggle("no",mo<C[id].c||cds[i]>0); btns[i].querySelector(".cd").style.height=(cds[i]>0?cds[i]/C[id].cd*100:0)+"%"; });
-    wb.innerHTML=wal<6?`<span class="e">💰</span><span>Lv${wal}→${wal+1}</span><span>${UP[wal+1]}</span>`:`<span class="e">💰</span><span>MAX</span>`;
-    kb.innerHTML=`<span class="e">🌊</span><span>${ct>=30?"발사!":Math.ceil(30-ct)}</span>`; kb.classList.toggle("ready",ct>=30);
-  }
-  function update(dt){
-    t+=dt; fx=Math.max(0,fx-dt); mo=Math.min(MAXM[wal],mo+INC[wal]*dt); cds=cds.map(x=>Math.max(0,x-dt)); ct=Math.min(30,ct+dt);
-    rules.forEach(r=>{ if(t>=r.nt){ r.nt=t+r.iv; spawn(1,r.id); } });
-    if(boss<1&&b1.hp<=b1.max*.5){ boss=1; spawn(1,"dump"); }
-    for(const u of us){
-      if(u.ps>0){ u.ps-=dt; continue; }
-      const dir=u.tm?-1:1, foe=u.tm?b0:b1; let tg=null, bd=1e9;
-      for(const o of us) if(o.tm!==u.tm){ const d=(o.x-u.x)*dir; if(d>-6&&d<bd){ bd=d; tg=o; } }
-      if(!(tg&&bd<=u.c.r+8)) tg=((foe.x-u.x)*dir-35<=u.c.r)?foe:null;
-      if(tg){ u.cd-=dt; if(u.cd<=0){ u.cd=u.c.rt; if(u.c.sp2){ us.forEach(o=>{ if(o.tm!==u.tm&&Math.abs(o.x-tg.x)<u.c.sp2) dmg(o,u.d,dir); }); if(tg.b) dmg(tg,u.d,dir); } else dmg(tg,u.d,dir); } }
-      else u.x+=dir*u.c.sp*dt;
-    }
-    us=us.filter(u=>u.hp>0); hud();
-    if(b1.hp<=0||b0.hp<=0){ const w=b1.hp<=0; run=false; draw(); window.logPlay("g8",w); ov(w?`${st+1}단계 승리! 🎉`:"산호 성이 무너졌어요 😢",w?"쓰레기 더미를 부쉈어요!":"지갑을 일찍 키워보세요.",[["다시하기",start],["단계 선택",showSel,"cta alt"]]); }
-  }
-  function draw(){
-    ctx.fillStyle="#1fa6c9"; ctx.fillRect(0,0,W,H); ctx.fillStyle="#f0d9a0"; ctx.fillRect(0,GY+20,W,H-GY-20); ctx.textAlign="center"; ctx.textBaseline="middle";
-    [b0,b1].forEach(b=>{ ctx.fillStyle=b.tm?"#7a6530":"#ff8a73"; ctx.fillRect(b.x-35,GY-70,70,78); ctx.font="42px serif"; ctx.fillText(b.tm?"🏭":"🏰",b.x,GY-34); });
-    us.forEach(u=>{ ctx.save(); ctx.translate(u.x,u.y); if(u.tm) ctx.scale(-1,1); ctx.font=u.c.sz+"px serif"; ctx.fillText(u.c.e,0,0); ctx.restore(); });
-    if(fx>0){ ctx.fillStyle="rgba(191,244,255,.75)"; ctx.fillRect(44+(0.7-fx)/0.7*340-20,GY-60,24,88); }
-  }
-  function showSel(){ run=false; cancelAnimationFrame(raf); ov("🪸 산호 대전쟁",`${st+1}단계: 캐릭터를 소환해 쓰레기 성 🏭를 부수세요!`,[...[0,1,2,3,4].map(i=>[String(i+1),()=>{st=i;showSel();},"pill"+(i===st?" on":"")]),["시작",start]]); init(); }
-  function start(){ init(); $("g8-ov").hidden=true; run=true; last=performance.now(); raf=requestAnimationFrame(loop); }
-  function loop(ts){ if(!run) return; try{ const dt=Math.min(.05,(ts-last)/1000)*spd; last=ts; update(dt); if(run){ draw(); raf=requestAnimationFrame(loop); } }catch(e){ run=false; } }
-  $("g8-spd").onclick=()=>{ spd=spd===1?2:1; $("g8-spd").textContent=`⏩ ${spd}배속`; };
-  addEventListener("keydown",e=>{ if(activeGame==="g8"&&run&&!isTyping()){ const i=+e.key-1; if(i>=0&&i<6) buy(i); else if(e.key.toLowerCase()==="q") wb.click(); else if(e.key.toLowerCase()==="w") kb.click(); } });
-  GAMES.g8={ open:showSel, stop:()=>{ run=false; cancelAnimationFrame(raf); } };
-})();
-
-/* =========================================================
-   8. g7 바다 로얄 (클래시 로얄 스타일)
-   ========================================================= */
-(function(){
-  const W=360, H=520, MID=H/2, cv=$("g7-c"), ctx=cv.getContext("2d"), dpr=Math.min(devicePixelRatio||1,2);
-  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-  const C={ crab:{e:"🦀",n:"게",c:2,hp:70,d:14,sp:62,r:22,rt:.8,k:2}, jelly:{e:"🪼",n:"해파리",c:2,hp:55,d:13,sp:46,r:90,rt:1,k:1}, dolphin:{e:"🐬",n:"돌고래",c:3,hp:140,d:26,sp:100,r:24,rt:.9,k:1}, octo:{e:"🐙",n:"문어",c:3,hp:120,d:22,sp:50,r:105,rt:1.1,k:1}, puffer:{e:"🐡",n:"복어",c:3,hp:100,d:45,sp:55,r:24,rt:1.4,k:1}, turtle:{e:"🐢",n:"거북",c:4,hp:430,d:24,sp:38,r:26,rt:1.2,k:1}, shark:{e:"🦈",n:"상어",c:5,hp:300,d:60,sp:70,r:28,rt:1.1,k:1}, whale:{e:"🐋",n:"고래",c:6,hp:700,d:45,sp:30,r:32,rt:1.5,k:1}, cup:{e:"🥤",c:2,hp:55,d:10,sp:60,r:20,rt:.8,k:3}, bag:{e:"🛍️",c:2,hp:50,d:11,sp:50,r:85,rt:1,k:1}, can:{e:"🥫",c:3,hp:130,d:24,sp:85,r:22,rt:.9,k:1}, bottle:{e:"🍾",c:3,hp:110,d:20,sp:48,r:100,rt:1.1,k:1}, drum:{e:"🛢️",c:4,hp:420,d:22,sp:36,r:26,rt:1.2,k:1}, dump:{e:"🗑️",c:6,hp:680,d:44,sp:30,r:32,rt:1.5,k:1} };
-  const MY=["crab","jelly","dolphin","octo","puffer","turtle","shark","whale"], EN=["cup","bag","can","bottle","drum","dump"];
-  let lv=1, run=false, raf=0, last=0, el=5, eel=4, tl=180, sel=-1, hand=[], q=[], us=[], tws=[], eT=2;
-
-  function ov(ti,tx,bs){ $("g7-ot").textContent=ti; $("g7-op").textContent=tx; const ob=$("g7-ob"); ob.innerHTML=""; bs.forEach(([l,f,c])=>{ const b=document.createElement("button"); b.textContent=l; b.className=c||"cta"; b.onclick=f; ob.appendChild(b); }); $("g7-ov").hidden=false; }
-  function mkT(tm,x,y,k){ return {tm,x,y,k,hp:k?1100:700,max:k?1100:700,r:k?30:24,cd:0,dead:0}; }
-  function init(){ us=[]; el=5; eel=4; tl=180; sel=-1; eT=2; tws=[mkT(1,80,130,0),mkT(1,280,130,0),mkT(1,180,45,1),mkT(0,80,390,0),mkT(0,280,390,0),mkT(0,180,475,1)]; const d=MY.slice().sort(()=>Math.random()-.5); hand=d.slice(0,4); q=d.slice(4); rTray(); hud(); draw(); }
-  function rTray(){ const tr=$("g7-tray"); tr.innerHTML=""; hand.forEach((id,i)=>{ const c=C[id], b=document.createElement("button"); b.className=(i===sel?"sel ":"")+(el<c.c?"no":""); b.innerHTML=`<span class="cc">${c.c}</span><span class="e">${c.e}</span><span style="font-size:.72rem">${c.n}</span>`; b.onclick=()=>{ sel=sel===i?-1:i; rTray(); }; tr.appendChild(b); }); $("g7-nx").textContent="다음 "+C[q[0]].e; }
-  function sp(tm,id,x,y){ const c=C[id]; for(let i=0;i<c.k;i++) us.push({tm,c,x:Math.max(16,Math.min(W-16,x+(i-.5)*16)),y,hp:c.hp,max:c.hp,cd:0}); }
-  function hud(){ const s=Math.max(0,Math.ceil(tl)); $("g7-tm").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); $("g7-cr").textContent=tws.filter(w=>w.tm===1&&w.dead).length; $("g7-my").textContent=3-tws.filter(w=>w.tm===0&&w.dead).length; $("g7-elt").textContent=Math.floor(el); $("g7-el").style.width=el*10+"%"; [...$("g7-tray").children].forEach((b,i)=>b.classList.toggle("no",el<C[hand[i]].c)); }
-  function update(dt){
-    tl-=dt; const m=tl<=60?2:1; el=Math.min(10,el+dt*m/1.8); eel=Math.min(10,eel+dt*m/[2.4,1.7,1.4][lv]);
-    eT-=dt; if(eT<=0){ eT=1.1; const o=EN.filter(id=>C[id].c<=eel); if(o.length){ const id=o[Math.floor(Math.random()*o.length)]; eel-=C[id].c; sp(1,id,Math.random()<.5?80:280,150); } }
-    for(const u of us){
-      let tg=null, bd=1e9; for(const o of us) if(o.tm!==u.tm&&o.hp>0){ const d=Math.hypot(o.x-u.x,o.y-u.y); if(d<bd&&d<120){ bd=d; tg=o; } }
-      if(!tg) for(const w of tws) if(w.tm!==u.tm&&!w.dead){ const d=Math.hypot(w.x-u.x,w.y-u.y); if(d<bd){ bd=d; tg=w; } }
-      if(!tg) continue; const dx=tg.x-u.x, dy=tg.y-u.y, d=Math.hypot(dx,dy)||1; u.cd-=dt;
-      if(d<=u.c.r+20){ if(u.cd<=0){ u.cd=u.c.rt; tg.hp-=u.c.d; } } else { u.x+=dx/d*u.c.sp*dt; u.y+=dy/d*u.c.sp*dt; }
-    }
-    tws.forEach(w=>{ if(w.dead) return; if(w.hp<=0){ w.dead=1; return; } w.cd-=dt; if(w.cd<=0){ const o=us.find(u=>u.tm!==w.tm&&Math.hypot(u.x-w.x,u.y-w.y)<125); if(o){ w.cd=.9; o.hp-=24; } } });
-    us=us.filter(u=>u.hp>0); hud();
-    const ed=tws.filter(w=>w.tm===1&&w.dead).length, md=tws.filter(w=>w.tm===0&&w.dead).length;
-    if(ed===3||md===3||tl<=0){ const w=ed>md||(ed===md&&ed===3); run=false; draw(); window.logPlay("g7",w); ov(w?"승리! 🎉":"아쉽게 졌어요 😢",`부순 성 ${ed}/3 · 지킨 성 ${3-md}/3`,[["다시하기",start],["난이도 선택",showSel,"cta alt"]]); }
-  }
-  function draw(){
-    ctx.fillStyle="#1fa6c9"; ctx.fillRect(0,0,W,H); ctx.fillStyle="rgba(92,78,34,.28)"; ctx.fillRect(0,0,W,MID); ctx.fillStyle="rgba(255,255,255,.15)"; ctx.fillRect(0,MID-10,W,20); ctx.textAlign="center"; ctx.textBaseline="middle";
-    tws.forEach(w=>{ if(w.dead){ ctx.font="28px serif"; ctx.fillText("💥",w.x,w.y); return; } ctx.fillStyle=w.tm?"#7a6530":"#2a8fb5"; ctx.fillRect(w.x-w.r,w.y-w.r,w.r*2,w.r*2); ctx.font="28px serif"; ctx.fillText(w.tm?"🏭":"🏰",w.x,w.y); ctx.fillStyle=w.tm?"#e8603c":"#37c978"; ctx.fillRect(w.x-w.r,w.y-w.r-8,w.r*2*(w.hp/w.max),5); });
-    us.forEach(u=>{ ctx.font="26px serif"; ctx.fillText(u.c.e,u.x,u.y); });
-  }
-  function showSel(){ run=false; cancelAnimationFrame(raf); ov("⚔️ 바다 로얄","카드를 선택하고 아래쪽 우리 바다를 눌러 소환하세요!",[...["쉬움","보통","어려움"].map((n,i)=>[n,()=>{lv=i;showSel();},"pill"+(i===lv?" on":"")]),["시작",start]]); init(); }
-  function start(){ init(); $("g7-ov").hidden=true; run=true; last=performance.now(); raf=requestAnimationFrame(loop); }
-  function loop(ts){ if(!run) return; try{ const dt=Math.min(.05,(ts-last)/1000); last=ts; update(dt); if(run){ draw(); raf=requestAnimationFrame(loop); } }catch(e){ run=false; } }
-  cv.onpointerdown=e=>{ if(!run||sel<0) return; const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H, id=hand[sel]; if(y<MID+10||el<C[id].c) return; el-=C[id].c; sp(0,id,x,y); hand[sel]=q.shift(); q.push(id); sel=-1; rTray(); };
-  addEventListener("keydown",e=>{ if(activeGame==="g7"&&run&&!isTyping()){ const i=+e.key-1; if(i>=0&&i<4){ sel=sel===i?-1:i; rTray(); } } });
-  GAMES.g7={ open:showSel, stop:()=>{ run=false; cancelAnimationFrame(raf); } };
-})();
-
-/* =========================================================
-   9. g6 무한 산호 계단
-   ========================================================= */
-(function(){
-  const W=360, H=560, DX=46, SH=54, BY=360, cv=$("g6-c"), ctx=cv.getContext("2d"), dpr=Math.min(devicePixelRatio||1,2);
-  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-  const TR=["🥤","🛍️","🥫","🍾","🧴"];
-  let lv=0, run=false, raf=0, last=0, S=[], n=0, dir=1, col=0, tide=-5, pn=0, pc=0, cl=0, best=+(safeStorage.get("coralox_g6_best")||0);
-
-  function ov(ti,tx,bs){ $("g6-ot").textContent=ti; $("g6-op").textContent=tx; const ob=$("g6-ob"); ob.innerHTML=""; bs.forEach(([l,f,c])=>{ const b=document.createElement("button"); b.textContent=l; b.className=c||"cta"; b.onclick=f; ob.appendChild(b); }); $("g6-ov").hidden=false; }
-  function more(){ while(S.length<n+36){ const p=S[S.length-1], d=Math.random()<.4?-p.d:p.d; S.push({c:p.c+d,d,tr:S.length>3&&Math.random()<.22,e:TR[Math.floor(Math.random()*TR.length)],cl:0,h:Math.floor(Math.random()*360)}); } }
-  function init(){ S=[{c:0,d:1,tr:0,cl:1,h:170}]; n=0; dir=1; col=0; tide=-5; pn=0; pc=0; cl=0; more(); hud(); draw(); }
-  function hud(){ $("g6-h").textContent=n; $("g6-cl").textContent=cl; $("g6-bs").textContent=best; const g=n-tide; $("g6-gp").textContent=g.toFixed(1); $("g6-gpw").classList.toggle("hot",g<3); }
-  function act(a){ if(!run) return; const nx=S[n+1]; if(nx.tr&&!nx.cl){ if(a==="clean"){ nx.cl=1; cl++; tide-=2.4; beep(580,.07,"sine",.1); } else tide+=1.2; return; } if(a==="clean") return; if(a!==(nx.d===dir?"climb":"turn")){ tide+=1.2; beep(160,.09,"sawtooth",.09); return; } dir=nx.d; n++; col=nx.c; more(); beep(420,.05,"triangle",.08); }
-  function update(dt){ tide+=([.5,.7,.9][lv]+Math.min(1.2,.012*n))*dt; pn+=(n-pn)*Math.min(1,18*dt); pc+=(col-pc)*Math.min(1,18*dt); hud(); if(tide>=n-.3){ run=false; const sc=n+cl*3; if(sc>best){ best=sc; safeStorage.set("coralox_g6_best",best); } draw(); window.logPlay("g6",n>=15,{best:sc}); ov(`${n}칸 등반! 🪜`,`쓰레기 ${cl}개 청소 · 점수 ${sc}점`,[["다시하기",start],["난이도 선택",showSel,"cta alt"]]); } }
-  function draw(){ ctx.fillStyle="#1fa6c9"; ctx.fillRect(0,0,W,H); ctx.textAlign="center"; ctx.textBaseline="middle"; for(let i=Math.max(0,Math.floor(pn)-4);i<=Math.ceil(pn)+10;i++){ const s=S[i]; if(!s) continue; const x=W/2+(s.c-pc)*DX, y=BY-(i-pn)*SH; ctx.fillStyle=i<=n?`hsl(${s.h} 80% 58%)`:"#f4f4ef"; ctx.fillRect(x-34,y,68,22); if(s.tr&&!s.cl){ ctx.font="24px serif"; ctx.fillText(s.e,x,y-14); } } const ty=BY-(tide-pn)*SH+8; if(ty<H){ ctx.fillStyle="rgba(86,74,36,.9)"; ctx.fillRect(0,ty,W,H-ty); } ctx.save(); ctx.translate(W/2+(col-pc)*DX,BY-(n-pn)*SH-16); ctx.scale(-dir,1); ctx.font="34px serif"; ctx.fillText("🤿",0,0); ctx.restore(); }
-  function showSel(){ run=false; cancelAnimationFrame(raf); ov("🪜 무한 산호 계단","같은 방향 👣 오르기, 반대 방향 🔄 전환, 쓰레기는 🧹 치우기!",[...["쉬움","보통","어려움"].map((nm,i)=>[nm,()=>{lv=i;showSel();},"pill"+(i===lv?" on":"")]),["시작",start]]); init(); }
-  function start(){ init(); $("g6-ov").hidden=true; run=true; last=performance.now(); raf=requestAnimationFrame(loop); }
-  function loop(ts){ if(!run) return; try{ const dt=Math.min(.05,(ts-last)/1000); last=ts; update(dt); if(run){ draw(); raf=requestAnimationFrame(loop); } }catch(e){ run=false; } }
-  $("g6-bt").onclick=()=>act("turn"); $("g6-bc").onclick=()=>act("clean"); $("g6-bk").onclick=()=>act("climb");
-  addEventListener("keydown",e=>{ if(activeGame==="g6"&&run&&!isTyping()){ const k=e.key.toLowerCase(), a=k==="arrowleft"||k==="a"?"turn":k==="arrowright"||k==="d"?"climb":k==="arrowdown"||k==="s"||k===" "?"clean":null; if(a){ e.preventDefault(); if(!e.repeat) act(a); } } });
-  GAMES.g6={ open:showSel, stop:()=>{ run=false; cancelAnimationFrame(raf); } };
-})();
-
-/* =========================================================
-   10. g4 산호 점프맵 (5단계)
-   ========================================================= */
-(function(){
-  const W=360, H=480, cv=$("g4-c"), ctx=cv.getContext("2d"), dpr=Math.min(devicePixelRatio||1,2);
-  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-  let lv=0, run=false, raf=0, last=0, M, me, t=0, camX=0, keys={}, ck=0, dd=0, got=0, buf=0;
-
-  function ov(ti,tx,bs){ $("g4-ot").textContent=ti; $("g4-op").textContent=tx; const ob=$("g4-ob"); ob.innerHTML=""; bs.forEach(([l,f,c])=>{ const b=document.createElement("button"); b.textContent=l; b.className=c||"cta"; b.onclick=f; ob.appendChild(b); }); $("g4-ov").hidden=false; }
-  function gen(s){ const P=[{i:0,x:0,y:380,w:150,tp:"s",ck:1,h:170,cy:380,tm:0,f:0}], S=[], U=[], J=[]; for(let i=1;i<=12+s*3;i++){ const p=P[P.length-1], gap=60+s*5, x=p.x+p.w+gap, y=Math.max(250,Math.min(410,p.y+((i*37)%3-1)*28)), w=i===12+s*3?150:Math.max(66,120-s*10), tp=(i%5===0||i===12+s*3)?"s":i%4===0?"b":i%3===0?"m":"s", pl={i,x,y,w,tp,ck:i%5===0,h:(i*47)%360,cy:y,tm:0,f:0}; P.push(pl); S.push({x:x+w/2,y:y-32,g:0}); if(tp==="s"&&!pl.ck&&w>90&&i%2===0) U.push({p:pl,ox:w/2}); if(s>=2&&i%3===0) J.push({x:p.x+p.w+gap/2,y:Math.min(p.y,y)-58,ph:i}); } return {P,S,U,J}; }
-  function init(){ M=gen(lv); me={x:60,y:380,vx:0,vy:0,on:M.P[0],coy:.1,d:1}; t=0; camX=0; ck=0; dd=0; got=0; buf=0; hud(); draw(); }
-  function hud(){ $("g4-st").textContent=lv+1; $("g4-tm").textContent=Math.floor(t); $("g4-cg").textContent=got+"/"+M.S.length; $("g4-dd").textContent=dd; }
-  function die(){ dd++; const p=M.P[ck]; me={x:p.x+40,y:p.cy,vx:0,vy:0,on:p,coy:.1,d:1}; }
-  function update(dt){
-    t+=dt; buf=Math.max(0,buf-dt); me.coy=Math.max(0,me.coy-dt);
-    M.P.forEach(p=>{ p.cy=p.y+(p.tp==="m"?Math.sin(t*2+p.i)*24:0); if(p.f){ p.tm+=dt; if(p.tm>2.2){ p.f=0; p.tm=0; } } });
-    const dir=(keys.r?1:0)-(keys.l?1:0); if(dir) me.d=dir; me.vx=dir*175; me.x=Math.max(10,me.x+me.vx*dt);
-    if((buf>0||keys.j)&&me.coy>0){ me.vy=-510; me.on=null; me.coy=0; buf=0; beep(380,.08,"sine",.1,620); }
-    me.vy=Math.min(520,me.vy+1350*dt); const py=me.y; me.y+=me.vy*dt; me.on=null;
-    if(me.vy>=0) for(const p of M.P) if(!p.f&&me.x+10>p.x&&me.x-10<p.x+p.w&&py<=p.cy+10&&me.y>=p.cy){ me.y=p.cy; me.vy=0; me.on=p; me.coy=.12; break; }
-    if(me.on){ if(me.on.tp==="b"){ me.on.tm+=dt; if(me.on.tm>.65){ me.on.f=1; me.on.tm=0; } } if(me.on.ck&&me.on.i>ck) ck=me.on.i; if(me.on===M.P[M.P.length-1]){ run=false; draw(); window.logPlay("g4",true); ov(`${lv+1}단계 클리어! 🎉`,`🐚 ${got}/${M.S.length} · ${Math.floor(t)}초`,[["다시하기",start],["단계 선택",showSel,"cta alt"]]); return; } }
-    M.S.forEach(s=>{ if(!s.g&&Math.hypot(s.x-me.x,s.y-(me.y-12))<22){ s.g=1; got++; } });
-    for(const u of M.U) if(Math.hypot(u.p.x+u.ox-me.x,u.p.cy-10-(me.y-12))<20){ die(); break; }
-    for(const j of M.J) if(Math.hypot(j.x-me.x,j.y+Math.sin(t*2+j.ph)*26-(me.y-12))<22){ die(); break; }
-    if(me.y>H+60) die(); camX+=(Math.max(0,me.x-130)-camX)*Math.min(1,6*dt); hud();
-  }
-  function draw(){
-    ctx.fillStyle="#1fa6c9"; ctx.fillRect(0,0,W,H); ctx.save(); ctx.translate(-camX,0); ctx.textAlign="center"; ctx.textBaseline="middle";
-    M.P.forEach(p=>{ if(p.f) return; ctx.fillStyle=p.tp==="b"?"#f4f4ef":`hsl(${p.h} 75% 58%)`; ctx.fillRect(p.x,p.cy,p.w,26); if(p.ck){ ctx.font="22px serif"; ctx.fillText("🚩",p.x+p.w-14,p.cy-12); } });
-    const gp=M.P[M.P.length-1]; ctx.font="32px serif"; ctx.fillText("🏁",gp.x+gp.w/2,gp.cy-22);
-    M.U.forEach(u=>{ ctx.font="20px serif"; ctx.fillText("🟣",u.p.x+u.ox,u.p.cy-10); }); M.J.forEach(j=>{ ctx.font="24px serif"; ctx.fillText("🪼",j.x,j.y+Math.sin(t*2+j.ph)*26); });
-    M.S.forEach(s=>{ if(!s.g){ ctx.font="20px serif"; ctx.fillText("🐚",s.x,s.y); } });
-    ctx.save(); ctx.translate(me.x,me.y-14); ctx.scale(-me.d,1); ctx.font="30px serif"; ctx.fillText("🐢",0,0); ctx.restore(); ctx.restore();
-  }
-  function showSel(){ run=false; cancelAnimationFrame(raf); ov("🦘 산호 점프맵",`${lv+1}단계: 끝의 🏁까지 점프해 이동하세요!`,[...[0,1,2,3,4].map(i=>[String(i+1),()=>{lv=i;showSel();},"pill"+(i===lv?" on":"")]),["시작",start]]); init(); }
-  function start(){ init(); keys={}; $("g4-ov").hidden=true; run=true; last=performance.now(); raf=requestAnimationFrame(loop); }
-  function loop(ts){ if(!run) return; try{ const dt=Math.min(.035,(ts-last)/1000); last=ts; update(dt); if(run){ draw(); raf=requestAnimationFrame(loop); } }catch(e){ run=false; } }
-  [["g4-bl","l"],["g4-br","r"],["g4-bj","j"]].forEach(([id,k])=>{ const b=$(id); b.onpointerdown=e=>{ e.preventDefault(); if(k==="j") buf=.14; keys[k]=true; }; b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{ keys[k]=false; }; });
-  addEventListener("keydown",e=>{ if(activeGame==="g4"&&run&&!isTyping()){ const k=e.key.toLowerCase(); if(["arrowleft","arrowright","arrowup"," "].includes(k)) e.preventDefault(); if(k==="arrowleft"||k==="a") keys.l=true; else if(k==="arrowright"||k==="d") keys.r=true; else if(k==="arrowup"||k==="w"||k===" "){ if(!e.repeat) buf=.14; keys.j=true; } } });
-  addEventListener("keyup",e=>{ const k=e.key.toLowerCase(); if(k==="arrowleft"||k==="a") keys.l=false; else if(k==="arrowright"||k==="d") keys.r=false; else if(k==="arrowup"||k==="w"||k===" ") keys.j=false; });
-  GAMES.g4={ open:showSel, stop:()=>{ run=false; keys={}; cancelAnimationFrame(raf); } };
-})();
-
-/* =========================================================
-   11. g3 바다 지킴이 거북 (5단계)
-   ========================================================= */
-(function(){
-  const W=360, H=600, cv=$("g3-c"), ctx=cv.getContext("2d"), dpr=Math.min(devicePixelRatio||1,2);
-  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-  const TR=["🥤","🛍️","🥫","🍾","🧴"], L=[{sp:1.3,v:85,d:30,m:2},{sp:1.1,v:100,d:35,m:2},{sp:.95,v:115,d:40,m:2},{sp:.8,v:130,d:45,m:1},{sp:.65,v:145,d:50,m:1}];
-  let lv=0, run=false, raf=0, last=0, cs=[], its=[], me, tg, t=0, spT=1, hT=9, dd=0, cg=0, keys={}, down=false;
-
-  function ov(ti,tx,bs){ $("g3-ot").textContent=ti; $("g3-op").textContent=tx; const ob=$("g3-ob"); ob.innerHTML=""; bs.forEach(([l,f,c])=>{ const b=document.createElement("button"); b.textContent=l; b.className=c||"cta"; b.onclick=f; ob.appendChild(b); }); $("g3-ov").hidden=false; }
-  function init(){ cs=Array.from({length:6},(_,i)=>({x:(i+.5)*W/6,y:H-54,h:3,dead:0,c:`hsl(${i*55} 85% 58%)`})); its=[]; me={x:W/2,y:380,d:1}; tg={x:W/2,y:380}; t=0; spT=1; hT=9; dd=0; cg=0; hud(); draw(); }
-  function hud(){ $("g3-st").textContent=lv+1; $("g3-tm").textContent=Math.max(0,Math.ceil(L[lv].d-t)); $("g3-cg").textContent=cg; $("g3-dd").textContent=dd; $("g3-mx").textContent=L[lv].m; }
-  function update(dt){
-    const g=L[lv]; t+=dt;
-    const kx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0), ky=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
-    if(kx||ky){ me.x+=kx*240*dt; me.y+=ky*240*dt; tg={x:me.x,y:me.y}; if(kx) me.d=kx; }
-    else { const dx=tg.x-me.x, dy=tg.y-me.y, d=Math.hypot(dx,dy); if(d>4){ me.x+=dx/d*Math.min(d,240*dt); me.y+=dy/d*Math.min(d,240*dt); if(Math.abs(dx)>3) me.d=dx>0?1:-1; } }
-    me.x=Math.max(24,Math.min(W-24,me.x)); me.y=Math.max(90,Math.min(H-140,me.y));
-    spT-=dt; hT-=dt;
-    if(spT<=0){ spT=g.sp; its.push({x:20+Math.random()*(W-40),y:-20,vy:g.v,e:TR[Math.floor(Math.random()*TR.length)],hl:0}); }
-    if(hT<=0){ hT=10; its.push({x:40+Math.random()*(W-80),y:-20,vy:75,e:"💧",hl:1}); }
-    its=its.filter(it=>{ it.y+=it.vy*dt; if(Math.hypot(it.x-me.x,it.y-me.y)<40){ if(it.hl){ const c=cs.find(x=>!x.dead&&x.h<3); if(c) c.h++; } else cg++; return false; } if(it.y>=H-95){ if(!it.hl){ const c=cs[Math.max(0,Math.min(5,Math.floor(it.x/(W/6))))]; if(!c.dead){ c.h--; if(c.h<=0){ c.dead=1; dd++; } } } return false; } return true; });
-    hud(); if(dd>g.m||t>=g.d){ const w=dd<=g.m; run=false; draw(); window.logPlay("g3",w); ov(w?`${lv+1}단계 성공! 🎉`:"산호가 다쳤어요 😢",`쓰레기 ${cg}개 차단!`,[["다시하기",start],["단계 선택",showSel,"cta alt"]]); }
-  }
-  function draw(){ ctx.fillStyle="#1fa6c9"; ctx.fillRect(0,0,W,H); ctx.fillStyle="#f0d9a0"; ctx.fillRect(0,H-28,W,28); ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.font="28px serif"; ctx.fillText("🚢",W/2+Math.sin(t*.5)*110,24); cs.forEach(c=>{ ctx.fillStyle=c.dead?"#888":c.c; ctx.beginPath(); ctx.arc(c.x,c.y,20,0,7); ctx.fill(); ctx.font="12px serif"; ctx.fillText(c.dead?"💀":"❤️".repeat(c.h),c.x,c.y-30); }); its.forEach(it=>{ ctx.font="26px serif"; ctx.fillText(it.e,it.x,it.y); }); ctx.save(); ctx.translate(me.x,me.y); ctx.scale(-me.d,1); ctx.font="38px serif"; ctx.fillText("🐢",0,0); ctx.restore(); }
-  function showSel(){ run=false; cancelAnimationFrame(raf); ov("🐢 바다 지킴이 거북",`${lv+1}단계: ${L[lv].d}초 동안 쓰레기를 막아 산호 6개를 지켜주세요!`,[...[0,1,2,3,4].map(i=>[String(i+1),()=>{lv=i;showSel();},"pill"+(i===lv?" on":"")]),["시작",start]]); init(); }
-  function start(){ init(); keys={}; $("g3-ov").hidden=true; run=true; last=performance.now(); raf=requestAnimationFrame(loop); }
-  function loop(ts){ if(!run) return; try{ const dt=Math.min(.05,(ts-last)/1000); last=ts; update(dt); if(run){ draw(); raf=requestAnimationFrame(loop); } }catch(e){ run=false; } }
-  const pt=e=>{ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}; };
-  cv.onpointerdown=e=>{ down=true; tg=pt(e); }; cv.onpointermove=e=>{ if(down||e.pointerType==="mouse") tg=pt(e); }; cv.onpointerup=()=>{ down=false; };
-  addEventListener("keydown",e=>{ if(activeGame==="g3"&&run&&!isTyping()){ keys[e.key.toLowerCase()]=true; if(e.key.startsWith("Arrow")) e.preventDefault(); } });
-  addEventListener("keyup",e=>{ keys[e.key.toLowerCase()]=false; });
-  GAMES.g3={ open:showSel, stop:()=>{ run=false; keys={}; cancelAnimationFrame(raf); } };
-})();
-
-/* =========================================================
-   12. learn 렛츠고 호주 탐험
-   ========================================================= */
-(function(){
-  const CR=[["🪸","산호","동물이에요! 작은 폴립이 모여 바다 생물의 집을 지어요."],["🐋","혹등고래","호주 해안을 오가며 새끼를 낳아요."],["🦈","고래상어","서호주 닝갈루 리프의 가장 큰 물고기예요."],["🐉","리피 시드래곤","호주 남쪽 바다에만 사는 해마 친척이에요."],["🐢","바다거북","세계 7종 중 6종이 호주 바다에 살아요."],["🌿","해초밭","탄소를 저장하고 아기 물고기를 지켜요."]];
-  $("l-cards").innerHTML=CR.map((c,i)=>`<button class="l-card" data-i="${i}"><span style="font-size:2.1rem">${c[0]}</span><b>${c[1]}</b><small>눌러서 보기</small></button>`).join("");
-  $("l-cards").onclick=e=>{ const b=e.target.closest(".l-card"); if(!b) return; const o=b.classList.toggle("open"); b.querySelector("small").textContent=o?CR[b.dataset.i][2]:"눌러서 보기"; };
-
-  const grid=$("l-grid"); grid.innerHTML=Array.from({length:12},()=>`<button class="l-tile">🪸</button>`).join("");
-  const tiles=[...grid.children]; let sc=0, left=20, run=false, t1=null, t2=null;
-  grid.onclick=e=>{ const b=e.target.closest(".l-tile"); if(!run||!b||!b.classList.contains("bleach")) return; b.classList.remove("bleach"); sc++; $("l-sc").textContent=sc; };
-  function stopM(){ run=false; clearInterval(t1); clearInterval(t2); $("l-start").disabled=false; }
-  $("l-start").onclick=()=>{ sc=0; left=20; run=true; tiles.forEach(x=>x.classList.remove("bleach")); $("l-sc").textContent=0; $("l-tm").textContent=20; $("l-start").disabled=true; t1=setInterval(()=>{ const ok=tiles.filter(x=>!x.classList.contains("bleach")); if(ok.length) ok[Math.floor(Math.random()*ok.length)].classList.add("bleach"); },650); t2=setInterval(()=>{ left--; $("l-tm").textContent=left; if(left<=0){ stopM(); $("l-gmsg").textContent=`${sc}개를 살렸어요! 🏅`; } },1000); };
-
-  const qs=[{q:"산호는 식물이다.",a:false,e:"산호는 동물이에요. 몸속 공생 조류와 함께 살아가요."},{q:"바다는 지구 산소의 절반 안팎을 만든다.",a:true,e:"식물성 플랑크톤 덕분이에요."},{q:"리피 시드래곤은 호주 남쪽 바다에만 산다.",a:true,e:"호주 고유종이에요."},{q:"산호 백화는 바다가 너무 차가워져서 생긴다.",a:false,e:"바닷물이 너무 따뜻해질 때 생겨요."},{q:"해초밭은 탄소를 저장해 기후를 돕는다.",a:true,e:"블루카본 역할을 해요."}];
-  let qi=0, qsc=0;
-  function showQ(){ if(qi>=qs.length){ window.logPlay("learn",qsc>=3); $("l-qn").textContent=""; $("l-q").textContent=`결과: ${qsc} / ${qs.length}`; $("l-o").hidden=$("l-x").hidden=true; $("l-next").textContent="다시 풀기"; $("l-next").hidden=false; $("l-next").dataset.r="1"; return; } $("l-o").hidden=$("l-x").hidden=false; $("l-qn").textContent=`문제 ${qi+1} / ${qs.length}`; $("l-q").textContent=qs[qi].q; $("l-qmsg").textContent=""; $("l-next").hidden=true; [$("l-o"),$("l-x")].forEach(b=>{ b.disabled=false; b.className=""; }); }
-  function ans(v){ const q=qs[qi], ok=v===q.a; if(ok) qsc++; $("l-o").disabled=$("l-x").disabled=true; (q.a?$("l-o"):$("l-x")).classList.add("good"); if(!ok) (v?$("l-o"):$("l-x")).classList.add("bad"); $("l-qmsg").textContent=(ok?"정답! ":"아쉬워요. ")+q.e; $("l-next").textContent=qi===qs.length-1?"결과 보기":"다음 문제"; $("l-next").hidden=false; }
-  $("l-o").onclick=()=>ans(true); $("l-x").onclick=()=>ans(false);
-  $("l-next").onclick=()=>{ if($("l-next").dataset.r){ qi=0; qsc=0; delete $("l-next").dataset.r; } else qi++; showQ(); };
-  showQ();
-  GAMES.learn={ open:()=>{}, stop:stopM };
-})();<script>
-(function () {
-  const bar = document.querySelector('.ig-bar');
-  if (!bar || document.getElementById('coralFullscreenBtn')) return;
-
-  const btn = document.createElement('button');
-  btn.id = 'coralFullscreenBtn';
-  btn.textContent = '⛶ 전체 화면';
-  btn.style.cssText =
-    'padding:10px 14px;border:0;border-radius:10px;background:#087fba;color:white;font-weight:bold;margin:6px;';
-
-  btn.onclick = async function () {
-    const target = document.getElementById('gameView');
-    try {
-      if (!document.fullscreenElement) {
-        await (target || document.documentElement).requestFullscreen();
-        btn.textContent = '전체 화면 종료';
-      } else {
-        await document.exitFullscreen();
-        btn.textContent = '⛶ 전체 화면';
+      function openLocalGame(gameId) {
+        state.activeGameId = gameId;
+        el.activeGameTitle.textContent = GAME_NAMES[gameId] || gameId;
+        el.activeRoomPill.textContent = state.roomCode
+          ? `파티 ${state.roomCode} (${state.players.length}명)`
+          : '솔로 플레이';
+        el.gameView.hidden = false;
+        resizeCanvas();
+        startGameLoop(gameId);
       }
-    } catch (e) {
-      alert('이 브라우저에서는 전체 화면을 지원하지 않아요.');
-    }
-  };
 
-  bar.appendChild(btn);
-})();<script>
-document.addEventListener('DOMContentLoaded', function () {
-  const bar = document.querySelector('.ig-bar');
-  if (!bar || document.getElementById('coralFullscreenBtn')) return;
+      function requestStartGame(gameId) {
+        if (!state.roomCode) {
+          openLocalGame(gameId);
+          return;
+        }
+        socket.emit('room:game:start', { gameId }, res => {
+          if (res && !res.ok) {
+            el.friendStatus.textContent = res.error || '방장만 게임을 시작할 수 있어요.';
+          }
+        });
+      }
 
-  const btn = document.createElement('button');
-  btn.id = 'coralFullscreenBtn';
-  btn.textContent = '⛶ 전체 화면';
-  btn.style.cssText = 'padding:10px;background:#087fba;color:white;border:0;border-radius:10px;margin:6px;';
+      async function toggleFullscreen() {
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        try {
+          if (!isFs) {
+            if (el.gameView.requestFullscreen) await el.gameView.requestFullscreen();
+            else if (el.gameView.webkitRequestFullscreen) el.gameView.webkitRequestFullscreen();
+            else el.gameView.classList.toggle('pseudo-fullscreen');
+          } else {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            else el.gameView.classList.remove('pseudo-fullscreen');
+          }
+        } catch (_e) {
+          el.gameView.classList.toggle('pseudo-fullscreen');
+        }
+        setTimeout(resizeCanvas, 80);
+      }
 
-  btn.onclick = function () {
-    const game = document.getElementById('gameView');
-    if (game) game.classList.toggle('coral-immersive');
-    btn.textContent = game && game.classList.contains('coral-immersive')
-      ? '전체 화면 종료' : '⛶ 전체 화면';
-  };
+      socket.on('connect', () => {
+        el.connBadge.textContent = '온라인 연결됨';
+        registerProfile();
+      });
+      socket.on('disconnect', () => {
+        el.connBadge.textContent = '연결 끊김 · 재연결 중';
+      });
+      socket.on('friend:incoming', ({ from }) => {
+        el.inviteText.textContent = `${from.avatar || '🐢'} ${from.name}(${from.code}) 님이 파티에 초대했어요!`;
+        el.inviteBanner.hidden = false;
+      });
+      socket.on('friend:declined', () => {
+        el.friendStatus.textContent = '친구가 초대를 거절했어요.';
+      });
+      socket.on('room:joined', data => {
+        state.roomCode = data.roomCode;
+        state.hostId = data.hostId;
+        state.players = data.players || [];
+        el.friendStatus.textContent = `파티 방(${data.roomCode})에 함께 입장했어요!`;
+        renderParty();
+      });
+      socket.on('room:players', data => {
+        state.roomCode = data.roomCode;
+        state.hostId = data.hostId || state.hostId;
+        state.players = data.players || [];
+        renderParty();
+      });
+      socket.on('room:left', () => {
+        state.roomCode = null;
+        state.hostId = null;
+        state.players = [];
+        renderParty();
+      });
+      socket.on('room:game:start', data => {
+        if (!data || !data.gameId) return;
+        state.roomCode = data.roomCode;
+        state.hostId = data.hostId;
+        state.players = data.players || state.players;
+        openLocalGame(data.gameId);
+      });
+      socket.on('room:sync:state', msg => {
+        if (!msg || msg.from === socket.id) return;
+        if (msg.type === 'pos' && msg.me) {
+          state.peer = { ...state.peer, ...msg.me };
+        } else if (msg.type === 'shot') {
+          state.bubbles.push({ x: msg.x, y: msg.y, vx: msg.vx, owner: 'peer' });
+        }
+      });
 
-  bar.appendChild(btn);
-});
-</script>
-</script>
-</script>
+      el.themeBtn.addEventListener('click', () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      });
+      el.myNameInput.addEventListener('change', registerProfile);
+      el.inviteBtn.addEventListener('click', () => {
+        const code = (el.inviteCodeInput.value || '').trim();
+        socket.emit('friend:invite', { code }, res => {
+          el.friendStatus.textContent = (res && res.message) || (res && res.error) || '';
+        });
+      });
+      el.acceptInviteBtn.addEventListener('click', () => {
+        el.inviteBanner.hidden = true;
+        socket.emit('friend:accept', {}, res => {
+          if (res && !res.ok) el.friendStatus.textContent = res.error;
+        });
+      });
+      el.declineInviteBtn.addEventListener('click', () => {
+        el.inviteBanner.hidden = true;
+        socket.emit('friend:decline');
+      });
+      el.leavePartyBtn.addEventListener('click', () => socket.emit('room:leave'));
+      el.quickStartBtn.addEventListener('click', () => requestStartGame('coral-brawl'));
+      document.querySelectorAll('.game-card[data-game-id]').forEach(btn => {
+        btn.addEventListener('click', () => requestStartGame(btn.dataset.gameId));
+      });
+      el.fsBtn.addEventListener('click', toggleFullscreen);
+      el.exitGameBtn.addEventListener('click', async () => {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen().catch(() => {});
+        }
+        el.gameView.classList.remove('pseudo-fullscreen');
+        el.gameView.hidden = true;
+        if (state.animId) cancelAnimationFrame(state.animId);
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        const isFs = Boolean(document.fullscreenElement);
+        el.fsBtn.textContent = isFs ? '🗗 창모드' : '⛶ 전체화면';
+        resizeCanvas();
+      });
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('keydown', e => state.keys.add(e.code));
+      window.addEventListener('keyup', e => state.keys.delete(e.code));
+      renderParty();
+    })();
+  </script>
 </body>
 </html>
