@@ -1871,7 +1871,9 @@ syncUI(); renderHome(); renderFriends();
   $("l-next").onclick=()=>{ if($("l-next").dataset.r){ qi=0; qsc=0; delete $("l-next").dataset.r; } else qi++; showQ(); };
   showQ();
   GAMES.learn={ open:()=>{}, stop:stopM };
-})();<script>
+})();
+</script>
+<script>
 (function () {
   const bar = document.querySelector('.ig-bar');
   if (!bar || document.getElementById('coralFullscreenBtn')) return;
