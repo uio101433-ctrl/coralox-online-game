@@ -1871,7 +1871,35 @@ syncUI(); renderHome(); renderFriends();
   $("l-next").onclick=()=>{ if($("l-next").dataset.r){ qi=0; qsc=0; delete $("l-next").dataset.r; } else qi++; showQ(); };
   showQ();
   GAMES.learn={ open:()=>{}, stop:stopM };
+})();<script>
+(function () {
+  const bar = document.querySelector('.ig-bar');
+  if (!bar || document.getElementById('coralFullscreenBtn')) return;
+
+  const btn = document.createElement('button');
+  btn.id = 'coralFullscreenBtn';
+  btn.textContent = '⛶ 전체 화면';
+  btn.style.cssText =
+    'padding:10px 14px;border:0;border-radius:10px;background:#087fba;color:white;font-weight:bold;margin:6px;';
+
+  btn.onclick = async function () {
+    const target = document.getElementById('gameView');
+    try {
+      if (!document.fullscreenElement) {
+        await (target || document.documentElement).requestFullscreen();
+        btn.textContent = '전체 화면 종료';
+      } else {
+        await document.exitFullscreen();
+        btn.textContent = '⛶ 전체 화면';
+      }
+    } catch (e) {
+      alert('이 브라우저에서는 전체 화면을 지원하지 않아요.');
+    }
+  };
+
+  bar.appendChild(btn);
 })();
+</script>
 </script>
 </body>
 </html>
