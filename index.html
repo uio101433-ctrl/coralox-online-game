@@ -1898,7 +1898,26 @@ syncUI(); renderHome(); renderFriends();
   };
 
   bar.appendChild(btn);
-})();
+})();<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const bar = document.querySelector('.ig-bar');
+  if (!bar || document.getElementById('coralFullscreenBtn')) return;
+
+  const btn = document.createElement('button');
+  btn.id = 'coralFullscreenBtn';
+  btn.textContent = '⛶ 전체 화면';
+  btn.style.cssText = 'padding:10px;background:#087fba;color:white;border:0;border-radius:10px;margin:6px;';
+
+  btn.onclick = function () {
+    const game = document.getElementById('gameView');
+    if (game) game.classList.toggle('coral-immersive');
+    btn.textContent = game && game.classList.contains('coral-immersive')
+      ? '전체 화면 종료' : '⛶ 전체 화면';
+  };
+
+  bar.appendChild(btn);
+});
+</script>
 </script>
 </script>
 </body>
